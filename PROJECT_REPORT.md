@@ -16,7 +16,7 @@ Aadi-Lang implements scripts and main, typed functions and recursion, lexical bi
 | Debug with AddressSanitizer and UndefinedBehaviorSanitizer | Same 182 passed, 0 failed, no sanitizer findings |
 | Aadi Playground, Emscripten 3.1.69 and Node 24 | WebAssembly, TypeScript and Vite builds passed |
 | Headless Chromium | 1 smoke test passed, 0 failed. Two execution engines, tokens, AST and disassembly checked |
-| Aadi Language Support | JSON and JavaScript checks passed. VSIX packaged. Editor host unverified |
+| Aadi Language Support | JSON and JavaScript checks passed. VSIX packaged. Run and Check passed in VS Code 1.108.0 on Linux |
 | clang-format 23.1.8 | Passed |
 
 CTest registers one Python driver. Its 182 distinct cases include 28 complete examples. Backend and build repetitions do not increase the count. The browser test is separate. The GC workload reported 8 collections, 500 reclaimed arrays and one live array after final collection.
@@ -47,9 +47,9 @@ For the browser run `npm ci && npm run wasm && npm run build && npm run dev` in 
 
 ## Limits and remaining work
 
-- The Windows ClangCL and macOS builds, remote CI, clang-tidy and live VS Code integration remain unverified. No release was published.
+- Linux and Windows CI passed. Check GitHub Actions for macOS status. clang-tidy remains unverified. No release was published.
 - Bytecode verification checks structure and stack heights, without a full type proof. Only execute trusted files. Source offsets in bytecode need the original source for line mapping.
 - The array heap budget excludes string payloads and process overhead. Calls still use the C++ stack. The browser adds a WebAssembly memory ceiling. No interactive browser stdin is provided.
 - The REPL reparses earlier submissions. It has no persistent command history or transactional rollback. The optimizer performs local transformations only.
-- The editor uses approximate C++ highlighting in the playground. The VS Code grammar is specific to Aadi. Further work includes editor-host tests, richer recovery suggestions, stronger bytecode validation and full memory budgeting.
+- The editor uses approximate C++ highlighting in the playground. The VS Code grammar is specific to Aadi. Further work includes richer recovery suggestions, stronger bytecode validation and full memory budgeting.
 - The MIT license credits Aadi-Lang contributors. Repository naming applies to the source tree, build and archive. The existing remote has not been renamed.

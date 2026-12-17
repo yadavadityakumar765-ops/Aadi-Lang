@@ -13,14 +13,14 @@
 9. Tested array marking, sweeping, execution budgets and sanitizer builds.
 10. Compared -O0, -O1 and -O2 against the same successful cases.
 11. Verified 28 examples and recorded eight benchmark workloads.
-12. Built Aadi Language Support as a VSIX. Editor-host verification remains open.
+12. Built Aadi Language Support as a VSIX. Run and Check diagnostics passed in VS Code 1.108.0.
 13. Built Aadi Playground and ran a Chromium smoke test against real WebAssembly.
 14. Wrote guides, an interview walkthrough, CI configuration and the local project report.
 
 ## Current milestone and next steps
 
 Local release verification passed. The current focus is cross-platform and editor validation.
-First load the VSIX in an extension development host, run both commands and confirm Problems locations. Then run the Windows ClangCL and macOS CI matrix. Next add typed bytecode validation and string memory accounting. Known limitations include incomplete memory accounting and missing source snippets in serialized execution. See PROJECT_REPORT.md.
+Verified VS Code diagnostics, Linux and Windows CI, and GitHub Pages deployment. Check GitHub Actions for the macOS jobs. Next add typed bytecode validation and string memory accounting. Known limitations include incomplete memory accounting and missing source snippets in serialized execution. See PROJECT_REPORT.md.
 
 ## Tests
 

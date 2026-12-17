@@ -2,6 +2,8 @@
 
 **Every great program has a beginning.**
 
+
+[Open Aadi Playground](https://yadavadityakumar765-ops.github.io/Aadi-Lang/) · [Releases](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
 Aadi-Lang is an educational, statically typed language written in C++20. Version 0.1.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
 
 ```aadi

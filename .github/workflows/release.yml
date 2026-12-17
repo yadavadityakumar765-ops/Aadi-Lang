@@ -1,0 +1,65 @@
+name: Stage release assets
+on:
+  push:
+    branches: ['release/v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        run: cmake -S . -B build -T ClangCL
+      - if: runner.os != 'Windows'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: mkdir assets
+      - if: runner.os == 'Windows'
+        run: Compress-Archive -Path build/Release/aadi.exe,LICENSE,README.md -DestinationPath assets/aadi-Windows-X64.zip
+      - if: runner.os != 'Windows'
+        run: tar czf assets/aadi-${{ runner.os }}-${{ runner.arch }}.tar.gz LICENSE README.md -C build aadi
+      - if: runner.os == 'Linux'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: runner.os == 'Linux'
+        working-directory: vscode-extension
+        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-language-support-0.1.0.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aadi-${{ runner.os }}
+          path: assets/
+  stage:
+    needs: package
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Attach packages to matching draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#release/}"
+          test "$(gh release view "$version" --json isDraft --jq .isDraft)" = true
+          cd assets
+          sha256sum * > ../SHA256SUMS
+          gh release upload "$version" * ../SHA256SUMS --clobber
