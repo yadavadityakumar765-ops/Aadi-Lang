@@ -1,0 +1,12 @@
+{
+  "name":"aadi-language-support","displayName":"Aadi Language Support",
+  "version":"0.1.0","publisher":"aadi-lang","engines":{"vscode":"^1.85.0"},
+  "main":"./extension.js","activationEvents":["onLanguage:aadi"],
+  "contributes":{
+    "languages":[{"id":"aadi","aliases":["Aadi"],"extensions":[".aadi"],"configuration":"./language.json"}],
+    "grammars":[{"language":"aadi","scopeName":"source.aadi","path":"./grammar.json"}],
+    "snippets":[{"language":"aadi","path":"./snippets.json"}],
+    "commands":[{"command":"aadi.run","title":"Run Aadi File"},{"command":"aadi.check","title":"Check Aadi File"}],
+    "configuration":{"title":"Aadi","properties":{"aadi.compilerPath":{"type":"string","default":"aadi","description":"Path to the aadi executable"}}}
+  }
+}

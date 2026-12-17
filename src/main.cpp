@@ -1,0 +1,301 @@
+#include "aadi/code.hpp"
+#include "aadi/tree.hpp"
+namespace aadi {
+string file, source;
+string quote(string s) {
+  ostringstream out;
+  out << quoted(s);
+  return out.str();
+}
+void pretty(const Node &n, int depth = 0) {
+  cout << string(depth * 2, ' ') << n.op;
+  if (!n.s.empty())
+    cout << " " << n.s;
+  if (!n.type.empty())
+    cout << " : " << n.type;
+  cout << " @" << n.p << "\n";
+  for (auto &child : n.a)
+    pretty(child, depth + 1);
+}
+void dump(Node &n, bool dot, int &id) {
+  int me = id++;
+  if (dot)
+    cout << me << " [label=" << quote(n.op + " " + n.s) << "];\n";
+  else
+    cout << "{\"op\":" << quote(n.op) << ",\"text\":" << quote(n.s)
+         << ",\"children\":[";
+  for (auto &x : n.a) {
+    if (dot)
+      cout << me << " -> " << id << ";\n";
+    else if (&x != &n.a[0])
+      cout << ",";
+    dump(x, dot, id);
+  }
+  if (!dot)
+    cout << "]}";
+}
+void report(Error e) {
+  size_t p = min(size_t(e.pos), source.size());
+  auto start = source.substr(0, p).rfind('\n') + 1;
+  cerr << file << ":" << 1 + count(source.begin(), source.begin() + p, '\n')
+       << ":" << p - start + 1 << ": Aadi error: [" << phase << "] " << e.msg
+       << "\n";
+  for (auto i = frames.rbegin(); i != frames.rend(); ++i)
+    cerr << "  in " << *i << "\n";
+  frames.clear();
+  if (!source.empty())
+    cerr << source.substr(start, source.find('\n', start) - start) << "\n"
+         << string(p - start, ' ') << "^\n";
+}
+void repl() {
+  file = "<repl>";
+  cout << "Aadi Programming Language 0.1.0\n";
+  string line, history, pending;
+  Tree tree;
+  VM vm;
+  bool ast = false;
+  while (cout << (pending.empty() ? ">>> " : "... "), getline(cin, line)) {
+    if (line == ":exit")
+      break;
+    if (line == ":reset") {
+      history.clear();
+      pending.clear();
+      tree = Tree{};
+      vm = VM{};
+      continue;
+    }
+    if (line == ":clear") {
+      cout << "\033[2J\033[H";
+      continue;
+    }
+    if (line == ":help") {
+      cout << ":exit :clear :reset :variables :functions :tokens :ast "
+              ":bytecode :engine ast|vm\n";
+      continue;
+    }
+    if (line.starts_with(":engine")) {
+      ast = line.ends_with("ast");
+      continue;
+    }
+    if (line == ":variables") {
+      for (auto &[key, x] : tree.globals)
+        cout << key.substr(key.find('.') + 1) << " = " << str(x) << "\n";
+      continue;
+    }
+    try {
+      pending += line + "\n";
+      auto tokens = lex(pending);
+      int depth = 0;
+      for (auto &t : tokens)
+        depth += (t.s == "{") - (t.s == "}");
+      if (depth > 0)
+        continue;
+      string part = std::exchange(pending, "");
+      if (tokens.size() == 1)
+        continue;
+      if (line == ":tokens") {
+        for (auto &t : lex(history))
+          cout << t.s << " ";
+        cout << "\n";
+        continue;
+      }
+      bool command = line.starts_with(":");
+      if (command)
+        part = "";
+      else if (tokens[tokens.size() - 2].s != ";" &&
+               tokens[tokens.size() - 2].s != "}")
+        part = "print(" + part + ");";
+      source = history + part;
+      auto n = Parser{lex(source)}.program();
+      Check check;
+      check.run(n);
+      if (command) {
+        if (line == ":functions") {
+          for (auto &[s, _] : check.functions)
+            cout << s << "\n";
+        } else if (line == ":ast") {
+          int i = 0;
+          dump(n, false, i);
+          cout << "\n";
+        } else if (line == ":bytecode")
+          disassemble(Compiler{}.build(n, check));
+        else
+          cout << "Unknown command\n";
+        continue;
+      }
+      size_t previous = Parser{lex(history)}.program().a.size();
+      bool newMain = false;
+      for (size_t j = previous; j < n.a.size(); j++)
+        if (n.a[j].op == "fn" && n.a[j].s == "main")
+          newMain = true;
+      if (!newMain)
+        check.functions.erase("main");
+      for (size_t i = 0; i < previous; i++)
+        if (n.a[i].op != "fn")
+          n.a[i] = Node("block");
+      if (ast) {
+        tree.depth = 0;
+        tree.steps = 10000000;
+        tree.run(n, check);
+        vm.globals = tree.globals;
+      } else {
+        vm.depth = 0;
+        vm.steps = 10000000;
+        auto p = Compiler{}.build(n, check);
+        vm.run(p);
+        tree.globals = vm.globals;
+      }
+      history = source;
+    } catch (Error e) {
+      pending.clear();
+      report(e);
+    } catch (exception &) {
+      pending.clear();
+      cerr << "Aadi error: invalid value\n";
+    }
+  }
+}
+int cli(int argc, char **argv) {
+  string cmd = argc > 1 ? argv[1] : "repl";
+  if (cmd == "repl") {
+    repl();
+    return 0;
+  }
+  if (cmd == "--version") {
+    cout << "Aadi 0.1.0\n";
+    return 0;
+  }
+  if (cmd == "help" || cmd == "--help") {
+    cout << "Aadi Programming Language\nEvery great program has a "
+            "beginning.\naadi repl | tokens | ast | check | run | compile | "
+            "exec | disassemble | benchmark <file> [-o file.aadiBC] "
+            "[--engine=ast|vm] [-O0|-O1|-O2] [--trace] [--gc-stats] "
+            "[--max-depth N] [--max-steps N] [--max-memory bytes] "
+            "[--json|--dot]\n";
+    return 0;
+  }
+  require(argc >= 3, "expected file");
+  file = argv[2];
+  ifstream in(file, ios::binary);
+  require(bool(in), "cannot open file");
+  Compiler compiler;
+  VM vm;
+  Tree tree;
+  bool ast = false, gc = false, dot = false, json = false;
+  string out;
+  for (int i = 3; i < argc; i++) {
+    string opt = argv[i];
+    auto arg = [&]() {
+      require(++i < argc, "missing option value");
+      return string(argv[i]);
+    };
+    if (opt == "--engine=ast")
+      ast = true;
+    else if (opt == "--engine=vm")
+      ast = false;
+    else if (opt == "-o")
+      out = arg();
+    else if (opt == "--trace")
+      vm.trace = true;
+    else if (opt == "--gc-stats")
+      gc = true;
+    else if (opt == "--json")
+      json = true;
+    else if (opt == "--dot")
+      dot = true;
+    else if (opt == "--max-depth") {
+      vm.maxDepth = tree.maxDepth = stoi(arg());
+      require(vm.maxDepth > 0 && vm.maxDepth <= 128, "depth must be 1 to 128");
+    } else if (opt == "--max-steps") {
+      vm.steps = tree.steps = stoll(arg());
+      require(vm.steps > 0);
+    } else if (opt == "--max-memory")
+      vm.heap.limit = tree.heap.limit = stoull(arg());
+    else if (opt == "-O0" || opt == "-O1" || opt == "-O2")
+      compiler.level = opt.back() - '0';
+    else
+      require(opt == "--no-color", "unknown option " + opt);
+  }
+  Program p;
+  if (cmd == "exec" || (cmd == "disassemble" && file.ends_with(".aadiBC"))) {
+    p = load(in);
+    if (cmd == "disassemble")
+      disassemble(p);
+    else
+      vm.run(p);
+  } else {
+    source = string(istreambuf_iterator<char>(in), {});
+    auto tokens = lex(source);
+    if (cmd == "tokens") {
+      for (auto &t : tokens)
+        cout << t.p << " " << t.s << " " << labels.at(int(t.kind)) << " "
+             << file << ":" << t.line << ":" << t.column << " +" << t.s.size()
+             << "\n";
+      return 0;
+    }
+    vector<Error> issues;
+    auto n = Parser{tokens}.program(&issues);
+    if (!issues.empty()) {
+      for (auto &e : issues)
+        report(e);
+      return 1;
+    }
+    if (cmd == "ast") {
+      if (!dot && !json) {
+        pretty(n);
+        return 0;
+      }
+      int i = 0;
+      if (dot)
+        cout << "digraph Aadi {\n";
+      dump(n, dot, i);
+      cout << (dot ? "}\n" : "\n");
+      return 0;
+    }
+    Check check;
+    check.run(n);
+    if (cmd == "check")
+      return 0;
+    if (cmd == "compile" || cmd == "disassemble" || !ast)
+      p = compiler.build(n, check);
+    if (cmd == "compile") {
+      require(out.ends_with(".aadiBC") && out != file, "use -o output.aadiBC");
+      ofstream stream(out, ios::binary);
+      save(stream, p);
+      return 0;
+    }
+    if (cmd == "disassemble") {
+      disassemble(p);
+      return 0;
+    }
+    require(cmd == "run" || cmd == "benchmark", "unknown command");
+    auto start = chrono::steady_clock::now();
+    if (ast)
+      tree.run(n, check);
+    else
+      vm.run(p);
+    if (cmd == "benchmark")
+      cerr << chrono::duration<double, milli>(chrono::steady_clock::now() -
+                                              start)
+                  .count()
+           << " ms\n";
+  }
+  if (gc) {
+    auto &h = ast ? tree.heap : vm.heap;
+    h.collect();
+    cerr << "collections=" << h.collections << " reclaimed=" << h.reclaimed
+         << " bytes=" << h.bytesUsed() << " live=" << h.objects.size() << "\n";
+  }
+  return 0;
+}
+} // namespace aadi
+int main(int argc, char **argv) {
+  try {
+    return aadi::cli(argc, argv);
+  } catch (aadi::Error e) {
+    aadi::report(e);
+  } catch (std::exception &) {
+    aadi::report({aadi::pos, "invalid value, range or bytecode"});
+  }
+  return 1;
+}

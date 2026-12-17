@@ -1,0 +1,26 @@
+const vscode = require("vscode");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const assert = require("node:assert/strict");
+
+exports.run = async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aadi-host-"));
+  for (const [command, source, message] of [
+    ["check", "let x:int=true;", "expected int"],
+    ["run", "print(1/0);", "division by zero"]
+  ]) {
+    const file = path.join(dir, command + ".aadi");
+    fs.writeFileSync(file, source);
+    const doc = await vscode.workspace.openTextDocument(file);
+    await vscode.window.showTextDocument(doc);
+    assert.equal(doc.languageId, "aadi");
+    await vscode.commands.executeCommand("aadi." + command);
+    const found = () => vscode.languages.getDiagnostics(doc.uri)
+      .some(d => d.message.includes(message));
+    for (let i = 0; i < 100 && !found(); i++)
+      await new Promise(resolve => setTimeout(resolve, 100));
+    assert.ok(found(), command + " diagnostic missing");
+  }
+  console.log("Aadi host tests passed");
+};

@@ -1,0 +1,8 @@
+let x=2;
+let n=10;
+let result=1;
+while (n>0) {
+    if ((n&1)==1) { result*=x; }
+    x*=x; n=n>>1;
+}
+print(result);

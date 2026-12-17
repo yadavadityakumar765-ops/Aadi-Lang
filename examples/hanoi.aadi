@@ -1,0 +1,7 @@
+fn move(n:int,a:string,b:string,c:string) -> void {
+    if (n==0) { return; }
+    move(n-1,a,c,b);
+    print(a,c);
+    move(n-1,b,a,c);
+}
+move(2,"A","B","C");

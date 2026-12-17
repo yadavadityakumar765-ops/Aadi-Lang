@@ -1,2 +1,85 @@
-# AADI-CL
-MY coding lang.
+# Aadi Programming Language
+
+**Every great program has a beginning.**
+
+Aadi-Lang is an educational, statically typed language written in C++20. Version 0.1.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
+
+```aadi
+fn square(n: int) -> int {
+    return n * n;
+}
+let values = [2, 3, 4];
+for (let i = 0; i < len(values); i++) {
+    print(square(values[i]));
+}
+```
+
+This prints 4, 9 and 16 on separate lines. Try [28 examples](examples/) or read the [language specification](docs/LANGUAGE_SPEC.md).
+
+## Build
+
+From the repository root, use CMake 3.21+, Python 3.10+ and a C++20 compiler. The native executable has no third-party runtime dependencies.
+
+- Linux users can install `g++ cmake make python3` with their distribution's package manager.
+- On macOS install the Xcode command line tools and CMake. Use a recent Apple Clang with C++20 support.
+- On Windows install Visual Studio 2022 with the ClangCL toolset, CMake and Python. Append `-T ClangCL` to the first command for the Visual Studio generator. Use `build\\Release\\aadi.exe` for multi-configuration builds.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+./build/aadi run examples/hello.aadi
+```
+
+## Explore the compiler
+
+```mermaid
+flowchart LR
+  A[.aadi] --> B[Tokens] --> C[AST] --> D[Type checker]
+  D --> E[Tree interpreter]
+  D --> F[Bytecode compiler] --> G[VM]
+  F --> H[.aadiBC] --> I[Verifier] --> G
+  E --> J[Native library]
+  G --> J
+```
+
+Add the build directory to PATH or prefix these commands with its path.
+
+```sh
+aadi --version
+aadi help
+aadi repl
+aadi tokens examples/factorial.aadi
+aadi ast examples/factorial.aadi --json
+aadi ast examples/factorial.aadi --dot
+aadi check examples/factorial.aadi
+aadi run examples/factorial.aadi --engine=ast
+aadi run examples/factorial.aadi --engine=vm -O2 --trace
+aadi compile examples/factorial.aadi -o build/factorial.aadiBC
+aadi disassemble build/factorial.aadiBC
+aadi exec build/factorial.aadiBC
+aadi run examples/gc.aadi --gc-stats
+aadi benchmark examples/fibonacci.aadi
+```
+
+The VM defaults to -O0. Choose -O1 for literal folding or -O2 for additional local rewrites. Use `--max-steps 100000`, `--max-depth 64` or `--max-memory 8388608` to bound evaluation, calls or array storage. Diagnostics are plain text and accept `--no-color`. The REPL also starts with no arguments. Enter `:help` for session commands.
+
+## Project map
+
+| Location | Contents |
+|---|---|
+| [include/aadi](include/aadi/) | Parser, checker, runtime, interpreter, compiler and VM |
+| [src/main.cpp](src/main.cpp) | CLI and interactive console |
+| [tests](tests/) | Native differential cases and browser smoke test |
+| [benchmarks](benchmarks/) | Runner, CSV, JSON and timing chart |
+| [Aadi Language Support](vscode-extension/) | VS Code grammar, snippets and compiler commands |
+| [Aadi Playground](playground/) | React editor and WebAssembly worker |
+| [docs](docs/) | [Architecture](docs/ARCHITECTURE.md), [library](docs/STANDARD_LIBRARY.md) and [interview guide](docs/INTERVIEW_PREPARATION.md) |
+
+## Measurements
+
+Run `python3 benchmarks/run.py build/aadi` after a Release build. Each configuration gets one warm-up and seven measured runs with output checks. Recursive Fibonacci at n=10 took median times of 3.056 ms on the AST, 0.247 ms on the VM at -O0 and 0.246 ms at -O2 on the tested Linux machine. These very small workloads are sensitive to scheduling. See the [full report](benchmarks/REPORT.md).
+
+## Limits and contributions
+
+This is an educational first release. String indexing uses bytes, the array budget excludes string storage, and bytecode validation is structural. Run trusted programs only. Priorities include stronger bytecode type verification, full memory accounting and more precise diagnostics. See [project status](PROJECT_REPORT.md), [contribution guidance](CONTRIBUTING.md) and [license](LICENSE).

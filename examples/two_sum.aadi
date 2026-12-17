@@ -1,0 +1,6 @@
+let a=[2,7,11,15];
+for (let i=0; i<len(a); i++) {
+    for (let j=i+1; j<len(a); j++) {
+        if (a[i]+a[j]==9) { print(i,j); }
+    }
+}

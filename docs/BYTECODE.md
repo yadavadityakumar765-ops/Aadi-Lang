@@ -1,0 +1,19 @@
+# Aadi bytecode v2
+
+The .aadiBC format starts with ASCII AADI, little-endian u32 version 2, a counted pool of unique literal spellings and a counted function table. Strings are u32 lengths followed by bytes. Functions encode name, counted parameter keys and counted instructions. The $ function runs the script.
+
+Each instruction has a one-byte opcode (order in code.hpp), u32 argument, u32 source byte offset, then either a u32 literal index or a string operand. The operand identifies a symbol, operator or function. Jump arguments are absolute instruction indexes. Byte offsets permit source mapping when the source is available. Source text is not embedded.
+
+| Operations | Effect |
+|---|---|
+| LIT, NIL, LOAD | Push one value |
+| DEFINE, POP | Consume the top value |
+| UNARY, BINARY | Replace one or two operands with a result |
+| SET, STORE_INDEX | Consume old and new values, plus array and index for indexed stores. Leave the expression result |
+| INDEX, PEEK_INDEX | Read an element, optionally retaining the target |
+| CALL, ARRAY | Consume the argument count and produce one result |
+| JUMP, FALSE | Transfer unconditionally or consume a condition |
+| AND, OR | Keep the short-circuit result or discard it to evaluate the right side |
+| RETURN | Leave the frame with one result |
+
+load checks version, truncation, field bounds, instruction IDs and jumps. verify follows reachable edges and checks stack heights and user function arity. This is structural validation. It does not prove type safety of arbitrary files. Execute trusted bytecode only.

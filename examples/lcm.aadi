@@ -1,0 +1,5 @@
+fn gcd(a:int,b:int) -> int {
+    while (b!=0) { let r=a%b; a=b; b=r; }
+    return a;
+}
+print(24/gcd(24,18)*18);

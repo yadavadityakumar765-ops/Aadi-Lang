@@ -1,0 +1,8 @@
+{
+ "version":3,
+ "configurePresets":[
+  {"name":"debug","binaryDir":"${sourceDir}/build-debug","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug"}},
+  {"name":"release","binaryDir":"${sourceDir}/build-release","cacheVariables":{"CMAKE_BUILD_TYPE":"Release"}},
+  {"name":"sanitize","inherits":"debug","binaryDir":"${sourceDir}/build-san","cacheVariables":{"AADI_SANITIZE":"ON"}}
+ ]
+}

@@ -1,0 +1,29 @@
+name: Aadi
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        mode: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        run: cmake -S . -B build -T ClangCL
+      - if: runner.os != 'Windows'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.mode }}
+      - run: cmake --build build --config ${{ matrix.mode }}
+      - run: ctest --test-dir build -C ${{ matrix.mode }} --output-on-failure
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install clang-format==23.1.8
+      - run: clang-format --dry-run --Werror src/*.cpp include/aadi/*.hpp
+      - run: cmake --preset sanitize && cmake --build build-san && ctest --test-dir build-san --output-on-failure
