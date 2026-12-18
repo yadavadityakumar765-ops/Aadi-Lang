@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Aadi · Interactive course</title>
+<link rel="icon" href="../aadi-mark.svg"><link rel="stylesheet" href="course.css">
+</head>
+<body>
+<header><img src="../aadi-mark.svg" width="40" alt=""><strong>Learn Aadi</strong><a href="../#guide/objects">Reference</a><a href="../">Playground ↗</a></header>
+<main>
+<aside>
+<label for="progress" id="score"></label>
+<progress id="progress"></progress>
+<nav aria-label="Lessons"></nav>
+</aside>
+<section>
+<small id="number"></small><h1></h1>
+<p id="intro"></p><p id="task"></p>
+<details><summary>Show a hint</summary><p id="hint"></p></details>
+<div class="panel">
+<div class="bar"><label for="editor">lesson.aadi</label><button id="reset">Reset code</button></div>
+<textarea id="editor" spellcheck="false" autocorrect="off" autocapitalize="off" rows="10"></textarea>
+<div class="bar"><button id="check">▶ Check solution</button><button id="stop" disabled>Stop</button><button id="next" disabled>Next lesson →</button></div>
+<pre role="status" aria-live="polite" id="output"></pre>
+</div>
+<footer>Runs locally in WebAssembly · Ctrl / ⌘ + Enter to check</footer>
+</section>
+</main>
+<script src="course.js" defer></script>
+</body></html>

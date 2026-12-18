@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{margin:0;background:#101821;color:#e4edf7;font:16px/1.55 system-ui,sans-serif}
+header,main{width:min(1100px,92%);margin:auto;display:flex;gap:22px}
+header{align-items:center;padding:23px 0;border-bottom:1px solid #314153}
+strong{font-size:22px;letter-spacing:-.7px;margin-right:auto}
+a,summary,small,#score{color:#74e9c6;text-decoration:none}
+button,a,summary{cursor:pointer}
+main{padding:46px 0;gap:7%}
+aside{flex:0 0 230px}
+section{flex:1;min-width:0}
+small,#score{font:600 13px monospace;letter-spacing:.06em;text-transform:uppercase}
+progress{width:100%;height:9px;display:block;accent-color:#74e9c6;margin:12px 0 28px}
+button{border:1px solid #3b5065;background:#1c2a39;color:inherit;border-radius:8px;font:inherit;padding:8px 13px}
+nav button{display:block;width:100%;text-align:left;background:none;border-color:transparent;color:#bccbdd;margin:4px 0}
+nav [aria-current=step]{background:#213745;color:#85ebd0}
+button:hover:not(:disabled),a:hover{color:white;border-color:#74e9c6;text-decoration:underline}
+button:disabled{opacity:.45;cursor:default}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;line-height:1.1;margin:12px 0 20px}
+#intro,footer{color:#b1c2d5}
+#task{font-weight:600}
+.panel{margin-top:22px;border:1px solid #364b5e;border-radius:14px;overflow:hidden;background:#162331}
+.bar{display:flex;align-items:center;padding:12px 16px;gap:8px;flex-wrap:wrap;font-size:14px}
+#reset,#next{margin-left:auto}
+#check{background:#74e9c6;color:#092823;font-weight:650}
+textarea,pre{font:16px/1.6 monospace;color:#e3ecff;padding:20px;width:100%;margin:0;border:none;display:block;tab-size:4}
+textarea{background:#0b121b;resize:vertical;outline-offset:-3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #364b5e;color:#ffcb92}
+pre.pass{color:#74e9c6}
+footer{margin-top:16px;font-size:13px}
+@media(max-width:780px){main{display:block;padding:22px 0}header{gap:10px;font-size:13px}strong{font-size:17px}nav{display:flex;overflow-x:auto;margin:0 0 24px}nav button{white-space:nowrap}progress{margin-bottom:10px}textarea{font-size:14px}.bar{padding:10px}button{padding:8px}}

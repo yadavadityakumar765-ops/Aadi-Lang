@@ -53,3 +53,9 @@ Windows Debug failed during release verification. Reproduced the nested-expressi
 The v0.2.0 tag and Pages build were published from the release work. All seven CI jobs passed on b2fa8de. The Windows Debug stack reserve fix preserved the nesting stress test.
 
 Implemented leading imports, file operations with explicit directory access, exceptions, JSON, local package installation, private and static members, parent calls, Trace and completions. Native, Release and sanitizer suites each passed 274 cases locally. Verified older v2 bytecode, browser execution and VS Code host integration. See docs/MODULES.md. The next package manager milestone is dependency resolution. The debugger currently provides execution traces without breakpoints.
+
+## Learn Aadi and editor distribution
+
+Released the 0.2.0 compiler, playground, documentation and VSIX. GitHub confirmed all seven release CI jobs passed. VS Code Marketplace publication is a separate manual workflow. The verified release package passed checksum validation there, but the publisher secret was missing.
+
+The eight-lesson web course runs learner code using the playground worker. Tested the starter and a passing answer for each lesson in a mobile Chromium viewport. Repeat with python3 tests/course.py after the playground build.

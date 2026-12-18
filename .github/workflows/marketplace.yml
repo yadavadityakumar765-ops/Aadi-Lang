@@ -1,0 +1,30 @@
+name: Publish Aadi Language Support 0.2.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the released VSIX
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.2.0 --repo "$GITHUB_REPOSITORY" -p 'aadi-language-support-0.2.0.vsix'
+          echo '6f8aea64ca91ff13642d5cb637a7f7f9d5de9e07842309c5fd11de30376e131c  aadi-language-support-0.2.0.vsix' | sha256sum -c -
+          npm install --ignore-scripts --no-audit --no-fund @vscode/vsce@4.1.1
+      - name: Verify publisher access and publish
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "::error::Missing VSCE_PAT repository secret for aadi-lang"
+            exit 1
+          fi
+          node_modules/.bin/vsce verify-pat aadi-lang
+          node_modules/.bin/vsce publish --packagePath aadi-language-support-0.2.0.vsix
