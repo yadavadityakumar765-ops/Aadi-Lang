@@ -7,6 +7,8 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](LICENSE)
 
 **Every great program has a beginning.**
+[Download Aadi Workbench 0.2.1](https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/a62bfa3a467e3098d110c5f5ee12f0c7571bf3ae/aadi-workbench-0.2.1.vsix). In VS Code use **Extensions: Install from VSIX**, open a saved .aadi file and choose **Run Aadi File (Built-in)** for offline execution.
+
 
 
 [Learn Aadi](https://yadavadityakumar765-ops.github.io/Aadi-Lang/learn/) · [Open Aadi Playground](https://yadavadityakumar765-ops.github.io/Aadi-Lang/) · [Releases](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
