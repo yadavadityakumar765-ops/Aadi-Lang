@@ -47,3 +47,9 @@ ctest --test-dir build-san --output-on-failure
 Repeat with the CMake commands above. Use the browser and VS Code instructions in their respective README files.
 
 Windows Debug failed during release verification. Reproduced the nested-expression crash with a 1 MiB process stack on Linux. Increased the Windows stack reserve to 16 MiB so the parser can report the existing nesting limit. Kept the regression test intact.
+
+## Learn Aadi and editor distribution
+
+Released the 0.2.0 compiler, playground, documentation and VSIX. GitHub confirmed all seven release CI jobs passed. VS Code Marketplace publication is a separate manual workflow. The verified release package passed checksum validation there, but the publisher secret was missing.
+
+The eight-lesson web course runs learner code using the playground worker. Tested the starter and a passing answer for each lesson in a mobile Chromium viewport. Repeat with python3 tests/course.py after the playground build.

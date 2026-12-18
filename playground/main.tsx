@@ -36,7 +36,7 @@ function Playground(){
   }
   return <main className={dark?"dark":""}>
     <header><strong><img src="./aadi-mark.svg" width="42" height="42" alt=""/> Aadi Playground</strong><small>0.2.0</small>
-      <a href="#guide/objects">Docs</a><button onClick={()=>toggle(!dark)}>{dark?"Light":"Dark"} theme</button></header><Guide/>
+      <a href="./learn/">Learn</a><a href="#guide/objects">Docs</a><button onClick={()=>toggle(!dark)}>{dark?"Light":"Dark"} theme</button></header><Guide/>
     <nav><select aria-label="Example" value={name} onChange={e=>{stop();show({command:"",output:"",error:"",time:""});select(e.target.value);edit(examples[e.target.value])}}>
       {Object.keys(examples).map(x=><option key={x}>{x}</option>)}</select>
       <a download={name} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(code)}>Download ↓</a>
