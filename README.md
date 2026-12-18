@@ -128,3 +128,14 @@ Run `python3 benchmarks/run.py build/aadi` after a Release build. Each configura
 ## Limits and contributions
 
 This is an educational first release. String indexing uses bytes, the array budget excludes string storage, and bytecode validation is structural. Run trusted programs only. Priorities include stronger bytecode type verification, full memory accounting and more precise diagnostics. See [project status](PROJECT_REPORT.md), [contribution guidance](CONTRIBUTING.md) and [license](LICENSE).
+
+### Experimental standalone executable
+
+With Python 3 and a GNU-compatible C++20 compiler installed, run the following from the source root on Linux.
+
+```sh
+python3 scripts/standalone.py examples/hello.aadi --compiler ./build/aadi -o ./hello-app
+./hello-app
+```
+
+The host executable embeds optimized bytecode and the VM. It runs without the source file or an installed Aadi compiler. This packaging experiment does not translate individual Aadi operations into native instructions. Use a new output path. File access stays disabled.

@@ -88,3 +88,5 @@ Verified the SHA-256 of the released 0.3.0 VSIX and updated the manual Marketpla
 Built both native and WebAssembly compilers. Local Release CTest passed 302 cases. The VS Code host, browser and all eight lessons passed. New Windows setup uses its own application ID, installation folder and shortcut. Branch packaging uploads CI artifacts only. The 0.3.0 release is unchanged.
 
 The stdio LSP integration test passed initialization, Unicode framing, live diagnostics, completion, formatting and shutdown. All five Workbench tests passed. Verified HTTPS installation of geometry@1.0.0 and pinned registry source line endings so Windows checkouts retain the exact bytes in the integrity catalog.
+
+Built a standalone Linux greeting using the embedded VM and verified its output. The packaged 1.0.0 VSIX passed the VS Code host suite. Windows CTest passed after the registry line-ending correction.
