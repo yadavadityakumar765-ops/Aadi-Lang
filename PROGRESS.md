@@ -57,3 +57,5 @@ The eight-lesson web course runs learner code using the playground worker. Teste
 ## VS Code Marketplace display name
 
 The Marketplace flagged the original display name as too similar to other listings. Packaged Aadi Workbench 0.2.0 and installed it in an isolated VS Code profile. Compared every file inside the VSIX with the original GitHub release. Only the display name in both manifests and the headings in the README and changelog changed. The extension ID remains `aadi-lang.aadi-language-support`. Marketplace approval is pending.
+
+Added [Aadi Workbench 0.2.0](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v0.2.0/aadi-workbench-0.2.0.vsix) to the stable release alongside the original package. Downloaded it, verified its SHA-256 checksum and installed it in VS Code. The manual publishing workflow now checks this file.

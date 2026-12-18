@@ -1,4 +1,4 @@
-name: Publish Aadi Language Support 0.2.0
+name: Publish Aadi Workbench 0.2.0
 on:
   workflow_dispatch:
 permissions:
@@ -15,8 +15,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.2.0 --repo "$GITHUB_REPOSITORY" -p 'aadi-language-support-0.2.0.vsix'
-          echo '6f8aea64ca91ff13642d5cb637a7f7f9d5de9e07842309c5fd11de30376e131c  aadi-language-support-0.2.0.vsix' | sha256sum -c -
+          gh release download v0.2.0 --repo "$GITHUB_REPOSITORY" -p 'aadi-workbench-0.2.0.vsix'
+          echo '185cdf1e36b2d8130c10b7408741fad7eecfd33a5b7dd7687a31e0d3ba291077  aadi-workbench-0.2.0.vsix' | sha256sum -c -
           npm install --ignore-scripts --no-audit --no-fund @vscode/vsce@4.1.1
       - name: Verify publisher access and publish
         env:
@@ -27,4 +27,4 @@ jobs:
             exit 1
           fi
           node_modules/.bin/vsce verify-pat aadi-lang
-          node_modules/.bin/vsce publish --packagePath aadi-language-support-0.2.0.vsix
+          node_modules/.bin/vsce publish --packagePath aadi-workbench-0.2.0.vsix
