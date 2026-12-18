@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Aadi">
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="#102338"/>
+  <path fill="#6ae6bd" d="M16 98 54 30Q58 22 65 22H78L37 98Z"/>
+  <path fill="#a4bfff" d="M78 38 113 98H91L68 57Z"/>
+  <circle cx="62" cy="88" r="10" fill="#ffba73"/>
+</svg>
