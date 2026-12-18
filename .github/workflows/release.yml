@@ -1,7 +1,7 @@
-name: Stage release assets
+name: Build isolated Aadi 1.0 packages
 on:
   push:
-    branches: ['release/v*']
+    branches: ["development/v1.0.0"]
 permissions:
   contents: read
 jobs:
@@ -32,8 +32,8 @@ jobs:
         run: |
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows/aadi.iss
           if ($LASTEXITCODE) { throw 'Installer build failed' }
-          $proc = Start-Process assets/Aadi-Setup-Windows-X64.exe -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
-          if ($proc.ExitCode -or (& "$env:LOCALAPPDATA\Programs\Aadi\aadi.exe" --version) -ne 'Aadi 0.3.0') { throw 'Installer test failed' }
+          $proc = Start-Process assets/Aadi-1-Setup-Windows-X64.exe -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($proc.ExitCode -or (& "$env:LOCALAPPDATA\Programs\Aadi-1\aadi.exe" --version) -ne 'Aadi 1.0.0') { throw 'Installer test failed' }
       - if: runner.os != 'Windows'
         run: tar czf assets/aadi-${{ runner.os }}-${{ runner.arch }}.tar.gz LICENSE include/nlohmann/LICENSE.MIT README.md -C build aadi
       - if: runner.os == 'Linux'
@@ -47,31 +47,8 @@ jobs:
           node --test tests/workbench.cjs
       - if: runner.os == 'Linux'
         working-directory: vscode-extension
-        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-workbench-0.3.0.vsix
+        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-workbench-1.0.0.vsix
       - uses: actions/upload-artifact@v4
         with:
           name: aadi-${{ runner.os }}
           path: assets/
-  stage:
-    needs: package
-    if: always() && !cancelled()
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: assets
-          merge-multiple: true
-      - name: Attach packages to matching draft only
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -eu
-          version="${GITHUB_REF_NAME#release/}"
-          test "$(gh release view "$version" --json isDraft --jq .isDraft)" = true
-          cd assets
-          sha256sum * > ../SHA256SUMS
-          gh release upload "$version" * ../SHA256SUMS --clobber

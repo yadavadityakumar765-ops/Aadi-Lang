@@ -32,5 +32,21 @@
   "dictionary": "[Ada, Jo] 12 2",
   "parent": "Sam (member) 1",
   "exceptions": "expected a positive integer",
-  "json": "Ada 9"
+  "json": "Ada 9",
+  "leap_year": "false",
+  "calendar": "29",
+  "volume": "100",
+  "file_type": "true",
+  "prefix": "true",
+  "search": "3",
+  "wave": "0",
+  "cosine": "1",
+  "logarithm": "0",
+  "growth": "1",
+  "limit": "0.5",
+  "century": "28",
+  "empty_search": "0",
+  "normalization": "aadi",
+  "extension": "true",
+  "missing": "-1"
 }

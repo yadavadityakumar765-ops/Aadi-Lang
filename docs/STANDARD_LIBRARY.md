@@ -24,3 +24,14 @@ Both engines use nativeType in check.hpp and native in value.hpp. N denotes matc
 ## Dictionaries
 
 For a dict<T>, len returns an int, keys returns a sorted string[] snapshot, has takes a string key and returns bool, and remove takes a string key and returns whether the dictionary changed. Index assignment inserts a missing key. Reading or incrementing a missing key raises a runtime error.
+
+## Aadi 1.0 additions
+
+| Call | Result |
+| --- | --- |
+| startsWith(text, prefix), endsWith(text, suffix) | Case-sensitive string tests returning bool |
+| indexOf(text, term) | First byte offset or -1 |
+| clamp(value, low, high) | Inclusive bounds of the same numeric type. Reversed bounds raise an error. |
+| sin(x), cos(x), log(x), exp(x) | Float result for numeric input. Angles in radians, natural logarithm and exponential. |
+| isLeapYear(year) | Gregorian leap year test for an integer year |
+| daysInMonth(year, month) | Integer day count for months 1 through 12 |

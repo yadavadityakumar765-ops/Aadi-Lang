@@ -82,3 +82,7 @@ CTest passed with dependency resolution, cycle rejection and interactive breakpo
 The full local suite passed 279 cases. Chromium verified both playground engines, inspection views and all eight interactive lessons. The user confirmed that Workbench 0.2.1 ran the greeting on Windows.
 
 Verified the SHA-256 of the released 0.3.0 VSIX and updated the manual Marketplace workflow to use that release.
+
+## 1.0.0 isolated development
+
+Built both native and WebAssembly compilers. Local Release CTest passed 302 cases. The VS Code host, browser and all eight lessons passed. New Windows setup uses its own application ID, installation folder and shortcut. Branch packaging uploads CI artifacts only. The 0.3.0 release is unchanged.

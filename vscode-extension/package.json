@@ -1,7 +1,7 @@
 {
   "name": "aadi-language-support",
   "displayName": "Aadi Workbench",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "publisher": "aadi-lang",
   "engines": {
     "vscode": "^1.85.0"

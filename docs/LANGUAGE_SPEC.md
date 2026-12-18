@@ -1,4 +1,4 @@
-# Aadi 0.3.0 language specification
+# Aadi 1.0.0 language specification
 
 Aadi uses static types, lexical scopes and mandatory initialization. A file is a script with optional named functions. Top-level statements run once in order. If defined, `fn main() -> void` runs once after the script. Calling main explicitly is an error.
 
@@ -65,3 +65,9 @@ bytes. Arrays share mutable storage and compare by identity. Empty literals
 need a declared element type. Constants protect bindings. Functions can call
 later functions. Globals initialize in source order before implicit main.
 Return types must match, allowing a subclass where its base is expected. Recursion is bounded.
+
+## 1.x compatibility
+
+The documented source language, standard library signatures and CLI run, check, compile and exec interfaces are the 1.x compatibility surface. Minor updates may add features. Patch updates may correct behavior that contradicts this specification. Error wording, optimization choices, debugger output and editor hints are implementation details. Version 1.0 writes bytecode v3 and reads v2 and v3. Only load trusted bytecode.
+
+Calendar operations use the proleptic Gregorian leap rule, including century exceptions. String indexes and lengths count bytes. Floating point math functions use radians for angles and reject nonfinite results. See [standard library](STANDARD_LIBRARY.md) and [modules](MODULES.md).

@@ -1,4 +1,7 @@
 # Aadi Workbench
+## 1.0.0
+Live single-file diagnostics, indentation formatting, typed completion details and offline Aadi 1.0.0.
+
 ## 0.3.0
 Includes offline execution, compiler selection, parameter completions and typo hints.
 Added lexical completion, VM tracing, imported-file diagnostics and new language keywords.

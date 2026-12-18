@@ -2,7 +2,7 @@
 
 Every great program has a beginning.
 
-Aadi-Lang · 0.3.0 · `aadi` · `.aadi` · `.aadiBC` · `include/aadi/` · namespace `aadi`
+Aadi-Lang · 1.0.0 · `aadi` · `.aadi` · `.aadiBC` · `include/aadi/` · namespace `aadi`
 
 The VS Code extension **Aadi Language Support** uses the Marketplace display name **Aadi Workbench**. The web editor is **Aadi Playground**.
 

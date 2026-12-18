@@ -1,0 +1,3 @@
+fn main() -> void {
+    print(daysInMonth(1900,2));
+}

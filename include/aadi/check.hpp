@@ -64,6 +64,26 @@ string nativeType(string f, vector<string> a) {
     require(k == 2 && numeric(x) && x == a[1]);
     return f == "pow" ? "float" : x;
   }
+  if (f == "isLeapYear") {
+    require(a == vector<string>{"int"});
+    return "bool";
+  }
+  if (f == "daysInMonth") {
+    require(a == vector<string>{"int", "int"});
+    return "int";
+  }
+  if (f == "clamp") {
+    require(k == 3 && numeric(x) && x == a[1] && x == a[2]);
+    return x;
+  }
+  if (f == "startsWith" || f == "endsWith" || f == "indexOf") {
+    require(a == vector<string>{"string", "string"});
+    return f == "indexOf" ? "int" : "bool";
+  }
+  if (f == "sin" || f == "cos" || f == "log" || f == "exp") {
+    require(k == 1 && numeric(x));
+    return "float";
+  }
   if (f == "substring") {
     require(a == vector<string>{"string", "int", "int"});
     return "string";

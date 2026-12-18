@@ -1,0 +1,3 @@
+fn main() -> void {
+    print(isLeapYear(2100));
+}

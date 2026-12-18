@@ -159,7 +159,11 @@ assert "BINARY" not in run("disassemble",src,"-O2").stdout
 assert "BINARY" in run("run",src,"--trace").stderr
 assert "reclaimed=500" in run("run",examples/'gc.aadi','--gc-stats').stderr
 assert ">>> 12\n" in run("repl",stdin="let x=6;\nfn f()->int{\nreturn x*2;\n}\nf()\n:exit\n").stdout
-assert run("--version").stdout=="Aadi 0.3.0\n"
+good('print(daysInMonth(2000,2),daysInMonth(1900,2),isLeapYear(2024));',"29 28 true")
+good('print(clamp(11,2,9),clamp(-1.0,0.0,1.0));',"9 0")
+good('print(startsWith("foo","fo"),endsWith("foo","oo"),indexOf("abc","c"),indexOf("a","z"));',"true true 2 -1")
+good('print(sin(0),cos(0),log(1),exp(0));',"0 1 0 1")
+assert run("--version").stdout=="Aadi 1.0.0\n"
 run("run",src,"--bad",bad=True)
 run("run",src.parent/"absent.aadi",bad=True)
 count += 10
@@ -235,7 +239,7 @@ count+=1
 good('class A{fn same(other:A)->bool{return this==other;}}class B extends A{} let b=new B();print(b.same(b));','true')
 good('class Box{let items:dict<int>;fn constructor(){this.items={};}} let b=new Box();b.items["a"]=5;print(b.items["a"]);','5')
 
-# v0.3.0 modules, exceptions, JSON, visibility and local packages
+# v1.0.0 modules, exceptions, JSON, visibility and local packages
 for code, answer in [
     ('try {throw "a";} catch(e) {print(e);}', 'a'),
     ('try {try{throw "x";}catch(e){throw e+"y";}}catch(e){print(e);}', 'xy'),
@@ -325,7 +329,12 @@ demo=base_dir/'debug.aadi'
 demo.write_text('let x=4;\nprint(x);\n')
 debugger=subprocess.run([exe,'debug',demo],input='break 2\nc\nvars\nc\n',text=True,capture_output=True,timeout=10)
 assert debugger.stdout.strip()=='4' and 'x = 4' in debugger.stderr,debugger
-count+=2
+assert 'geometry@1.0.0' in pkg('catalog')
+good(pkg('fetch','geometry@1.0.0','--offline')+'print(distance(3.0,4.0));',5)
+pkg('fetch','geometry@2.0.0','--offline',bad=True)
+debugger=subprocess.run([exe,'debug',demo],input='break 2\nbreak 3\nlist\nclear\nc\n',text=True,capture_output=True,timeout=10)
+assert debugger.returncode==0 and 'break 2' in debugger.stderr and 'break 3' in debugger.stderr
+count+=4
 pkg('install',package,bad=True)
 count+=1
 (base_dir/'packages/math/main.aadi').write_text('print(0);')

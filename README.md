@@ -7,6 +7,15 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](LICENSE)
 
 **Every great program has a beginning.**
+## Aadi 1.0.0 development build
+
+[Published 0.3.0 downloads](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v0.3.0) · [1.0 language specification](docs/LANGUAGE_SPEC.md) · [Debugging and packages](docs/MODULES.md)
+
+Build this branch using the CMake commands below. The Windows setup uses a separate Aadi-1 directory and Start menu shortcut. For a separate Workbench profile use `code --user-data-dir ./test-user --extensions-dir ./test-ext --install-extension ./aadi-workbench-1.0.0.vsix` and launch Code with those two directory options. A regular VSIX install upgrades the existing extension.
+
+Use **Run Aadi File (Built-in)** for single files or **Aadi: Select Compiler** for a native build. **Format Document** adjusts indentation. For other editors run `node vscode-extension/prepare-runtime.cjs` then configure `node vscode-extension/server.js` as a stdio language server. Diagnostics check single files after edits. Use the native Check command for projects with imports. Completions use declarations and type annotations, without full scope analysis.
+
+**Every great program has a beginning.**
 [Windows x64 installer](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v0.3.0/Aadi-Setup-Windows-X64.exe) · [Workbench 0.3.0](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v0.3.0/aadi-workbench-0.3.0.vsix) · [Debugging and packages](docs/MODULES.md)
 
 Launch **Aadi Console** from Start or use **Aadi: Select Compiler** in VS Code to select `%LOCALAPPDATA%\Programs\Aadi\aadi.exe`. The installer is unsigned and installs for the current user.
@@ -17,7 +26,7 @@ Launch **Aadi Console** from Start or use **Aadi: Select Compiler** in VS Code t
 
 [Learn Aadi](https://yadavadityakumar765-ops.github.io/Aadi-Lang/learn/) · [Open Aadi Playground](https://yadavadityakumar765-ops.github.io/Aadi-Lang/) · [Releases](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
 
-Aadi-Lang is an educational, statically typed language written in C++20. Version 0.3.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
+Aadi-Lang is an educational, statically typed language written in C++20. Version 1.0.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
 
 ```aadi
 fn square(n: int) -> int {
@@ -31,15 +40,15 @@ for (let i = 0; i < len(values); i++) {
 
 This prints 4, 9 and 16 on separate lines. Try [34 examples](examples/) or read the [language specification](docs/LANGUAGE_SPEC.md).
 
-## Using 0.3.0
+## Using 1.0.0
 
-Use the 0.3.0 downloads above for [modules, file I/O, exceptions and JSON](docs/MODULES.md), private and static members, and explicit parent calls. Use `python3 scripts/aadi-pkg.py --help` for offline package installation.
+Use this build for [modules, file I/O, exceptions and JSON](docs/MODULES.md), private and static members, and explicit parent calls. Use `python3 scripts/aadi-pkg.py --help` for offline package installation.
 
 JSON uses the bundled MIT-licensed [nlohmann/json 3.12.0](include/nlohmann/LICENSE.MIT). Building the compiler requires no dependency downloads.
 
 ## Applications
 
-Try the [reading journal and word-frequency report](apps/README.md). Both are written in Aadi and require the 0.3.0 compiler. The journal imports a module and saves JSON lines. The report reads a text file and produces a CSV.
+Try the [reading journal and word-frequency report](apps/README.md). Both are written in Aadi and require compiler 0.3.0 or later. The journal imports a module and saves JSON lines. The report reads a text file and produces a CSV.
 
 ## New in 0.2.0
 

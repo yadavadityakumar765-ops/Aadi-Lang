@@ -1,0 +1,3 @@
+fn main() -> void {
+    print(endsWith(lower("FILE.AADI"),".aadi"));
+}

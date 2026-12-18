@@ -1,0 +1,4 @@
+fn daysInYear(year: int) -> int {
+    if (isLeapYear(year)) { return 366; }
+    return 365;
+}

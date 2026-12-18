@@ -35,8 +35,8 @@ function Playground(){
     task.postMessage({code,command,engine,level});
   }
   return <main className={dark?"dark":""}>
-    <header><strong><img src="./aadi-mark.svg" width="42" height="42" alt=""/> Aadi Playground</strong><small>0.3.0</small>
-      <a href="./learn/">Learn</a><a href="https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v0.3.0">Install</a><a href="#guide/objects">Docs</a><button onClick={()=>toggle(!dark)}>{dark?"Light":"Dark"} theme</button></header><Guide/>
+    <header><strong><img src="./aadi-mark.svg" width="42" height="42" alt=""/> Aadi Playground</strong><small>1.0.0</small>
+      <a href="./learn/">Learn</a><a href="https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases">Install</a><a href="#guide/objects">Docs</a><button onClick={()=>toggle(!dark)}>{dark?"Light":"Dark"} theme</button></header><Guide/>
     <nav><select aria-label="Example" value={name} onChange={e=>{stop();show({command:"",output:"",error:"",time:""});select(e.target.value);edit(examples[e.target.value])}}>
       {Object.keys(examples).map(x=><option key={x}>{x}</option>)}</select>
       <a download={name} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(code)}>Download ↓</a>

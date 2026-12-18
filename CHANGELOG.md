@@ -1,4 +1,7 @@
 # Changelog
+## 1.0.0
+Added live diagnostics, stdio language server, formatting, multiple breakpoints, exact-version registry downloads and ten library functions. Retains bytecode format v3.
+
 
 ## 0.3.0
 

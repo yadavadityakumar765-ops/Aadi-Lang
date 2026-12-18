@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import tempfile
+import urllib.request
 from pathlib import Path
 
 
@@ -28,14 +29,45 @@ def run():
     commands = parser.add_subparsers(dest="action", required=True)
     install = commands.add_parser("install")
     install.add_argument("directory", type=Path)
+    commands.add_parser("catalog")
+    fetch = commands.add_parser("fetch")
+    fetch.add_argument("package", help="exact name@version from catalog")
+    fetch.add_argument("--offline", action="store_true")
     commands.add_parser("list")
     commands.add_parser("verify")
     args = parser.parse_args()
+    if args.action in ("catalog", "fetch"):
+        directory = Path(__file__).resolve().parents[1]/"registry"
+        catalog = json.loads((directory/"index.json").read_text(encoding="utf8"))
+        if args.action == "catalog":
+            print(*sorted(catalog), sep="\n")
+            return
+        if args.package not in catalog or not re.fullmatch(r"[a-z][a-z0-9_-]*@\d+\.\d+\.\d+",args.package):
+            raise ValueError("unknown package or version")
+        name, version = args.package.split("@")
+        if args.offline:
+            data = (directory/(name+".aadi")).read_bytes()
+        else:
+            url = "https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/development/v1.0.0/registry/"
+            with urllib.request.urlopen(url+name+".aadi",timeout=15) as response:
+                data = response.read(1048577)
+        if len(data)>1048576 or hashlib.sha256(data).hexdigest()!=catalog[args.package]:
+            raise ValueError("registry integrity check failed")
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)
+            (source/"main.aadi").write_bytes(data)
+            (source/"aadi.json").write_text(json.dumps(dict(name=name,version=version)),encoding="utf8")
+            install_local(source)
+        return
+    install_local(args.directory if args.action=="install" else None,args.action)
+
+
+def install_local(directory, action="install"):
     root = Path("packages")
     if root.is_symlink():
         raise ValueError("expected a local packages directory")
-    if args.action == "install":
-        src = args.directory.resolve(strict=True)
+    if action == "install":
+        src = directory.resolve(strict=True)
         plan = {}
         active = set()
 
@@ -97,10 +129,10 @@ def run():
             if installed.is_symlink() or not installed.is_dir():
                 raise ValueError(f"invalid package path {installed}")
             lock = json.loads((installed/"aadi.lock").read_text(encoding="utf8"))
-            if args.action == "verify" and (lock["name"] != installed.name or
+            if action == "verify" and (lock["name"] != installed.name or
                                             digest(snapshot(installed)) != lock["sha256"]):
                 raise ValueError(f"modified package {installed.name}")
-            if args.action == "verify":
+            if action == "verify":
                 for key, pin in lock.get("dependencies", {}).items():
                     if not re.fullmatch(r"[a-z][a-z0-9_-]*", key) or (root/key).is_symlink():
                         raise ValueError("invalid dependency")

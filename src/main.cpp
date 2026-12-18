@@ -1,6 +1,7 @@
 #include "aadi/code.hpp"
 #include "aadi/modules.hpp"
 #include "aadi/tree.hpp"
+#include <set>
 namespace aadi {
 string file, source;
 Modules modules;
@@ -58,7 +59,7 @@ void report(Error e) {
 }
 void repl() {
   file = "<repl>";
-  cout << "Aadi Programming Language 0.3.0\n";
+  cout << "Aadi Programming Language 1.0.0\n";
   string line, history, pending;
   Tree tree;
   VM vm;
@@ -169,22 +170,22 @@ void repl() {
 void debugPause(int offset, const string &name, const VM::Frame &locals,
                 const VM::Frame &globals) {
   static bool stepping = true;
-  static int breakpoint = -1;
+  static set<int> breakpoints;
   static int last = -1;
   size_t pos = min(size_t(offset), source.size());
   auto origin = prev(modules.names.upper_bound(pos));
-  if (!stepping && (breakpoint < 0 || origin != modules.names.begin()))
+  if (!stepping && (breakpoints.empty() || origin != modules.names.begin()))
     return;
   int row =
       1 + count(source.begin() + origin->first, source.begin() + pos, '\n');
-  if (!stepping && (row != breakpoint || last == row)) {
+  if (!stepping && (!breakpoints.contains(row) || last == row)) {
     last = row;
     return;
   }
   last = row;
   cerr << origin->second << ":" << row << " in " << name << "\n";
   string input;
-  while (cerr << "(step, break N, continue, vars, quit) > " &&
+  while (cerr << "(step, break N, clear, list, continue, vars, quit) > " &&
          getline(cin, input)) {
     if (input == "s" || input == "step") {
       stepping = true;
@@ -196,7 +197,12 @@ void debugPause(int offset, const string &name, const VM::Frame &locals,
     }
     if (input == "quit" || input == "q")
       fail("debug session stopped");
-    if (input == "vars") {
+    if (input == "clear")
+      breakpoints.clear();
+    else if (input == "list") {
+      for (int row : breakpoints)
+        cerr << "break " << row << "\n";
+    } else if (input == "vars") {
       for (auto vars : {&globals, &locals})
         for (const auto &[key, value] : *vars)
           cerr << key << " = " << str(value) << "\n";
@@ -204,7 +210,7 @@ void debugPause(int offset, const string &name, const VM::Frame &locals,
       istringstream args(input.substr(6));
       int n;
       if (args >> n && n > 0)
-        breakpoint = n;
+        breakpoints.insert(n);
       else
         cerr << "Expected a positive line number\n";
     }
@@ -221,7 +227,7 @@ int cli(int argc, char **argv) {
     return 0;
   }
   if (cmd == "--version") {
-    cout << "Aadi 0.3.0\n";
+    cout << "Aadi 1.0.0\n";
     return 0;
   }
   if (cmd == "help" || cmd == "--help") {

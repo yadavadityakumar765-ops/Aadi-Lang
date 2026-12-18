@@ -1,34 +1,56 @@
 const vscode = require("vscode");
 const path = require("node:path");
 
-const keywords = "class extends this super static private new let const fn if else while for return continue break true false int float bool string void dict json try catch throw import".split(" ");
-const builtins = "print println len keys has remove push pop readFile writeFile appendFile fileExists jsonParse jsonGet jsonKind jsonStringify jsonText jsonNumber jsonBool jsonSize".split(" ");
+const {format, symbols, check, builtins} = require("./language");
 const {execute} = require("./compiler");
 
 exports.activate = context => {
   const diagnostics = vscode.languages.createDiagnosticCollection("aadi");
   const output = vscode.window.createOutputChannel("Aadi");
-  const kinds = vscode.CompletionItemKind;
   const completion = vscode.languages.registerCompletionItemProvider("aadi", {
     provideCompletionItems(document) {
-      const items = new Map(keywords.map(k => [k, kinds.Keyword]));
-      for (const f of builtins) items.set(f, kinds.Function);
-      for (const [, kind, name] of document.getText().matchAll(/\b(fn|let|const|class)\s+(\w+)/g)) {
-        items.set(name, kind === "fn" ? kinds.Function :
-          kind === "class" ? kinds.Class : kinds.Variable);
-      }
-      for (const [, args] of document.getText().matchAll(/fn\s+\w+\s*\(([^)]*)\)/g))
-        for (const [, param] of args.matchAll(/(\w+)\s*:/g)) items.set(param, kinds.Variable);
-      return Array.from(items, ([name, kind]) => {
-        const item = new vscode.CompletionItem(name, kind);
-        if (builtins.includes(name)) {
-          item.detail = "Aadi built-in function";
-          item.insertText = new vscode.SnippetString(name + "($0)");
-        }
+      return symbols(document.getText()).map(entry => {
+        const item = new vscode.CompletionItem(entry.label,entry.kind-1);
+        item.detail = entry.detail;
+        if (entry.insertText) item.insertText = new vscode.SnippetString(entry.insertText);
         return item;
       });
     }
   });
+  const live = vscode.languages.createDiagnosticCollection("aadi-live");
+  const pending = new Map();
+  function cancel(doc) {
+    clearTimeout(pending.get(doc));
+    pending.delete(doc);
+    live.delete(doc.uri);
+  }
+  function schedule(doc) {
+    if (doc.languageId !== "aadi") return;
+    cancel(doc);
+    diagnostics.delete(doc.uri);
+    const timer = setTimeout(async () => {
+      try {
+        const errors = await check(doc.getText());
+        if (pending.get(doc) !== timer || doc.isClosed) return;
+        live.set(doc.uri, errors.map(({message, range:{start,end}}) =>
+          new vscode.Diagnostic(new vscode.Range(start.line,start.character,end.line,end.character), message)));
+      } catch(error) { output.appendLine(error.message); }
+      finally { if(pending.get(doc)===timer) pending.delete(doc); }
+    },350);
+    pending.set(doc,timer);
+  }
+  context.subscriptions.push(live,
+    vscode.workspace.onDidOpenTextDocument(schedule),
+    vscode.workspace.onDidChangeTextDocument(event => schedule(event.document)),
+    vscode.workspace.onDidCloseTextDocument(cancel),
+    {dispose(){for(const timer of pending.values()) clearTimeout(timer); pending.clear();}},
+    vscode.languages.registerDocumentFormattingEditProvider("aadi", {
+      provideDocumentFormattingEdits(doc,options) {
+        const text=doc.getText();
+        return [vscode.TextEdit.replace(new vscode.Range(doc.positionAt(0),doc.positionAt(text.length)),format(text,options))];
+      }
+    }));
+  vscode.workspace.textDocuments.forEach(schedule);
   context.subscriptions.push(diagnostics, output, completion);
   context.subscriptions.push(vscode.commands.registerCommand("aadi.selectCompiler", async () => {
     const files = await vscode.window.showOpenDialog({
@@ -47,6 +69,7 @@ exports.activate = context => {
     context.subscriptions.push(vscode.commands.registerCommand("aadi." + command, async () => {
       const doc = vscode.window.activeTextEditor?.document;
       if (!doc || doc.languageId !== "aadi" || !(await doc.save())) return;
+      cancel(doc);
       const binary = vscode.workspace.getConfiguration("aadi").get("compilerPath", "aadi");
       output.clear();
       output.show(true);

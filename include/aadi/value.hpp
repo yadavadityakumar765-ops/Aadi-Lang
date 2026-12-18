@@ -415,6 +415,35 @@ Value native(Heap &h, string f, List a) {
     return s;
   }
   auto &x = a.at(0);
+  if (f == "isLeapYear" || f == "daysInMonth") {
+    I y = integer(x);
+    bool leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    if (f == "isLeapYear")
+      return leap;
+    I m = integer(a.at(1));
+    require(m >= 1 && m <= 12, "invalid month");
+    constexpr int days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return I(days[m] + (m == 2 && leap));
+  }
+  if (f == "clamp") {
+    if (x.index() == 1) {
+      I lo = integer(a.at(1)), hi = integer(a.at(2));
+      require(lo <= hi, "invalid clamp bounds");
+      return std::clamp(integer(x), lo, hi);
+    }
+    double lo = number(a.at(1)), hi = number(a.at(2));
+    require(lo <= hi, "invalid clamp bounds");
+    return std::clamp(number(x), lo, hi);
+  }
+  if (f == "sin" || f == "cos" || f == "log" || f == "exp") {
+    double d = number(x);
+    double v = f == "sin"   ? sin(d)
+               : f == "cos" ? cos(d)
+               : f == "exp" ? exp(d)
+                            : log(d);
+    require(isfinite(v), "invalid math result");
+    return v;
+  }
   if (f == "assert") {
     require(truth(x), "assertion failed");
     return {};
@@ -487,6 +516,14 @@ Value native(Heap &h, string f, List a) {
       return s.substr(integer(a.at(1)), integer(a.at(2)));
     }
     string sep = str(a.at(1));
+    if (f == "startsWith")
+      return s.starts_with(sep);
+    if (f == "endsWith")
+      return s.ends_with(sep);
+    if (f == "indexOf") {
+      auto i = s.find(sep);
+      return i == string::npos ? I(-1) : I(i);
+    }
     if (f == "contains")
       return s.find(sep) != string::npos;
     require(!sep.empty(), "empty separator");

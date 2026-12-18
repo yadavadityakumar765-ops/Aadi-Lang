@@ -39,3 +39,17 @@ test("program errors do not trigger another execution", async () => {
   const result = await run("run", file, source, '"C:\\My Folder\\aadi.exe"');
   assert.deepEqual(result, {code: 1, stdout: "partial", stderr: "program error"});
 });
+
+test("formatting ignores strings and comments and preserves CRLF", () => {
+  const {format,symbols}=require("../vscode-extension/language");
+  const input='fn greet(text:string) -> void {\r\nprint("}"); // {\r\n/* } */\r\n}\r\n';
+  const out=format(input,{tabSize:2});
+  assert.equal(out,input.replace("print","  print").replace("/*","  /*"));
+  assert.equal(format(out,{tabSize:2}),out);
+  assert.ok(symbols(input).some(x=>x.label==="text" && x.detail.includes("string")));
+});
+test("live checks compile the unsaved text", async () => {
+  const {check}=require("../vscode-extension/language");
+  assert.equal((await check("let n:int=true;"))[0].range.start.line,0);
+  assert.deepEqual(await check("print(daysInMonth(2024,2));"),[]);
+});
