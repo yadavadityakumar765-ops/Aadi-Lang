@@ -125,7 +125,7 @@ vector<Token> lex(string s) {
       string pair = s.substr(pos, 2);
       if (prec(pair) || pair == "->" || pair == "++" || pair == "--")
         i = pos + pair.size();
-      else if (string("(){}[];,:!~").find(c) == string::npos &&
+      else if (string("(){}[];,:.!~").find(c) == string::npos &&
                !prec(string(1, c)))
         fail("unexpected character");
     }
@@ -134,7 +134,8 @@ vector<Token> lex(string s) {
     if (text == "true" || text == "false")
       k = Kind::Boolean;
     else if (alpha(c))
-      k = string(" let const fn if else return for while break continue int "
+      k = string(" class extends new this let const fn if else return for "
+                 "while break continue int "
                  "float bool void string ")
                       .find(" " + text + " ") == string::npos
               ? Kind::Identifier
@@ -200,21 +201,55 @@ struct Parser {
       fail("expected identifier");
     return s;
   }
-  string type() {
+  string type(int nesting = 0) {
+    if (nesting > 128)
+      fail("type nesting limit");
     string t = id();
-    if (set<string>{"int", "float", "bool", "void", "string"}.count(t) == 0)
-      fail("unknown type");
+    if (t == "dict" && eat("<")) {
+      t += "<" + type(nesting + 1) + ">";
+      // A closing angle bracket can share a token with another bracket or
+      // assignment.
+      if (peek() == ">>" || peek() == ">=") {
+        v[i].s.erase(0, 1);
+        ++v[i].p;
+        ++v[i].column;
+      } else
+        need(">");
+    }
     while (eat("[")) {
       need("]");
       t += "[]";
     }
     return t;
   }
+  void arguments(Node &n) {
+    need("(");
+    if (!eat(")")) {
+      do
+        n.a.push_back(expr());
+      while (eat(","));
+      need(")");
+    }
+  }
   Node expr(int minp = 1) {
     Guard g(depth);
     auto s = peek();
     Node n("lit", s);
-    if (eat("(")) {
+    if (peek() == "new" && alpha(v.at(i + 1).s[0]) && eat("new")) {
+      n.op = "call";
+      n.s = "$new." + id();
+      arguments(n);
+    } else if (eat("{")) {
+      n.op = "dict";
+      if (!eat("}")) {
+        do {
+          n.a.push_back(expr());
+          need(":");
+          n.a.push_back(expr());
+        } while (eat(","));
+        need("}");
+      }
+    } else if (eat("(")) {
       n = expr();
       need(")");
     } else if (eat("!") || eat("-") || eat("~")) {
@@ -251,7 +286,14 @@ struct Parser {
       if (++chain > 256)
         fail("expression too long");
       s = peek();
-      if (eat("[")) {
+      if (eat(".")) {
+        auto name = id();
+        Node member(peek() == "(" ? "method" : "field", name);
+        member.a.push_back(std::move(n));
+        if (member.op == "method")
+          arguments(member);
+        n = std::move(member);
+      } else if (eat("[")) {
         n = Node("index", "", {n, expr()});
         need("]");
       } else if (eat("++") || eat("--"))
@@ -312,33 +354,57 @@ struct Parser {
     }
     return n;
   }
+  Node function(bool method) {
+    Node f("fn", id());
+    need("(");
+    if (!eat(")")) {
+      do {
+        Node arg("arg", id());
+        need(":");
+        arg.type = type();
+        f.a.push_back(arg);
+      } while (eat(","));
+      need(")");
+    }
+    if (method && f.s == "constructor" && peek() == "{")
+      f.type = "void";
+    else {
+      need("->");
+      f.type = type();
+    }
+    if (peek() != "{")
+      fail("expected function body");
+    f.a.push_back(stmt());
+    return f;
+  }
   Node program(vector<Error> *issues = nullptr) {
     phase = "E0201 parser";
     Node root("block");
     while (!peek().empty()) {
       auto start = i;
       try {
-        if (!eat("fn"))
-          root.a.push_back(stmt());
-        else {
-          Node f("fn", id());
-          need("(");
-          if (!eat(")")) {
-            do {
-              Node arg("arg", id());
+        if (peek() == "class" && alpha(v.at(i + 1).s[0]) && eat("class")) {
+          Node c("class", id());
+          if (eat("extends"))
+            c.type = id();
+          need("{");
+          while (!eat("}")) {
+            if (eat("let")) {
+              Node field("field", id());
               need(":");
-              arg.type = type();
-              f.a.push_back(arg);
-            } while (eat(","));
-            need(")");
+              field.type = type();
+              need(";");
+              c.a.push_back(std::move(field));
+            } else {
+              need("fn");
+              c.a.push_back(function(true));
+            }
           }
-          need("->");
-          f.type = type();
-          if (peek() != "{")
-            fail("expected function body");
-          f.a.push_back(stmt());
-          root.a.push_back(std::move(f));
-        }
+          root.a.push_back(std::move(c));
+        } else if (eat("fn"))
+          root.a.push_back(function(false));
+        else
+          root.a.push_back(stmt());
       } catch (const Error &e) {
         if (!issues)
           throw;

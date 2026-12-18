@@ -1,1 +1,30 @@
-{"Function":{"prefix":"fn","body":["fn ${1:main}() -> ${2:void} {","\t$0","}"]},"Print":{"prefix":"print","body":"print($1);"}}
+{
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:main}() -> ${2:void} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Print": {
+    "prefix": "print",
+    "body": "print($1);"
+  },
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Counter} {",
+      "\tlet ${2:value}: ${3:int};",
+      "\tfn constructor(initial: $3) {",
+      "\t\tthis.$2 = initial;",
+      "\t}",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Dictionary": {
+    "prefix": "dict",
+    "body": "let ${1:scores}: dict<${2:int}> = {$0};"
+  }
+}

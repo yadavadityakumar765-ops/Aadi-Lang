@@ -1,10 +1,17 @@
+<img src="playground/public/aadi-mark.svg" width="80" alt="Aadi logo">
+
 # Aadi Programming Language
+
+[![Build and test](https://github.com/yadavadityakumar765-ops/Aadi-Lang/actions/workflows/ci.yml/badge.svg)](https://github.com/yadavadityakumar765-ops/Aadi-Lang/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/yadavadityakumar765-ops/Aadi-Lang)](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
+[![MIT license](https://img.shields.io/badge/license-MIT-13795b)](LICENSE)
 
 **Every great program has a beginning.**
 
 
 [Open Aadi Playground](https://yadavadityakumar765-ops.github.io/Aadi-Lang/) · [Releases](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
-Aadi-Lang is an educational, statically typed language written in C++20. Version 0.1.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
+
+Aadi-Lang is an educational, statically typed language written in C++20. Version 0.2.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
 
 ```aadi
 fn square(n: int) -> int {
@@ -16,7 +23,27 @@ for (let i = 0; i < len(values); i++) {
 }
 ```
 
-This prints 4, 9 and 16 on separate lines. Try [28 examples](examples/) or read the [language specification](docs/LANGUAGE_SPEC.md).
+This prints 4, 9 and 16 on separate lines. Try [31 examples](examples/) or read the [language specification](docs/LANGUAGE_SPEC.md).
+
+## New in 0.2.0
+
+[Classes and dictionaries](docs/OBJECTS.md) introduces constructors, shared objects, single inheritance, dynamic dispatch and typed dictionaries.
+
+```aadi
+class Counter {
+    let counts: dict<int>;
+    fn constructor() { this.counts = {}; }
+    fn record(name: string) -> void {
+        if (!has(this.counts, name)) { this.counts[name] = 0; }
+        this.counts[name]++;
+    }
+}
+let counter = new Counter();
+counter.record("hello");
+print(counter.counts["hello"]);
+```
+
+Try `examples/student.aadi`, `examples/inheritance.aadi` or `examples/dictionary.aadi`. Open **Docs** inside the 0.2.0 playground to read the guide without leaving the editor.
 
 ## Build
 
@@ -80,7 +107,7 @@ The VM defaults to -O0. Choose -O1 for literal folding or -O2 for additional loc
 
 ## Measurements
 
-Run `python3 benchmarks/run.py build/aadi` after a Release build. Each configuration gets one warm-up and seven measured runs with output checks. Recursive Fibonacci at n=10 took median times of 3.056 ms on the AST, 0.247 ms on the VM at -O0 and 0.246 ms at -O2 on the tested Linux machine. These very small workloads are sensitive to scheduling. See the [full report](benchmarks/REPORT.md).
+Run `python3 benchmarks/run.py build/aadi` after a Release build. Each configuration gets one warm-up and seven measured runs with output checks. Recursive Fibonacci at n=10 took median times of 2.105 ms on the AST, 0.173 ms on the VM at -O0 and 0.178 ms at -O2 on the tested Linux machine. These very small workloads are sensitive to scheduling. See the [full report](benchmarks/REPORT.md).
 
 ## Limits and contributions
 

@@ -1,5 +1,5 @@
 #pragma once
-#include "parser.hpp"
+#include "classes.hpp"
 namespace aadi {
 bool numeric(string t) { return t == "int" || t == "float"; }
 string element(string t) {
@@ -72,11 +72,12 @@ string nativeType(string f, vector<string> a) {
     return "bool";
   fail("unknown function " + f);
 }
-struct Check {
+struct Check : Classes {
   map<string, Node *> functions;
   vector<map<string, Node *>> scopes{{}};
   int serial = 0, loops = 0;
   string ret;
+  bool inMethod = false;
   Node &lookup(string s) {
     for (auto it = scopes.rbegin(); it != scopes.rend(); ++it)
       if (it->count(s))
@@ -84,7 +85,7 @@ struct Check {
     fail("undefined variable " + s);
   }
   void bind(Node &n) {
-    require(!n.type.starts_with("void"), "invalid variable type");
+    require(valid(n.type), "invalid variable type " + n.type);
     require(scopes.back().emplace(n.s, &n).second, "duplicate " + n.s);
     n.s = (scopes.size() == 1 ? "g" : "l") + to_string(serial++) + "." + n.s;
   }
@@ -108,6 +109,52 @@ struct Check {
     pos = n.p;
     auto &a = n.a;
     auto o = n.op, s = n.s;
+    if (o == "allocate") {
+      n.op = "call";
+      n.s = "$object." + s;
+      return s;
+    }
+    if (o == "dict") {
+      string t = dictionary(hint) ? mapped(hint) : "";
+      for (size_t i = 0; i < a.size(); i += 2) {
+        require(check(a[i]) == "string", "dictionary keys must be strings");
+        auto value = check(a[i + 1], t);
+        if (t.empty())
+          t = value;
+        require(valid(t) && accepts(t, value), "dictionary value mismatch");
+      }
+      require(valid(t), "empty dictionary needs a value type");
+      n.op = "call";
+      n.s = "$dict";
+      return "dict<" + t + ">";
+    }
+    if (o == "field" || o == "method") {
+      auto receiver = check(a[0]);
+      require(layouts.contains(receiver), "expected an object");
+      auto &l = layouts.at(receiver);
+      if (o == "field") {
+        for (size_t i = 0; i < l.fields.size(); ++i)
+          if (l.fields[i].s == s) {
+            n.op = "index";
+            n.s = "";
+            n.type = receiver;
+            a.emplace_back("lit", to_string(i));
+            return l.fields[i].type;
+          }
+        fail("unknown field " + s);
+      }
+      require(l.methods.contains(s) && s != "constructor",
+              "unknown method " + s);
+      auto &method = l.methods.at(s);
+      require(a.size() == method.a.size(), "method argument count");
+      for (size_t i = 1; i < a.size(); ++i)
+        require(
+            accepts(method.a[i - 1].type, check(a[i], method.a[i - 1].type)),
+            "method argument type");
+      n.op = "call";
+      n.s = "@" + receiver + "." + s;
+      return method.type;
+    }
     if (o == "lit") {
       if (s[0] == '"')
         return "string";
@@ -130,10 +177,11 @@ struct Check {
       return d.type;
     }
     if (o == "let" || o == "const") {
+      require(!inMethod || n.s != "this", "cannot shadow this");
       auto t = check(a[0], n.type);
       if (n.type.empty())
         n.type = t;
-      require(n.type == t, "expected " + n.type + ", got " + t);
+      require(accepts(n.type, t), "expected " + n.type + ", got " + t);
       bind(n);
     } else if (o == "block") {
       scopes.emplace_back();
@@ -150,7 +198,8 @@ struct Check {
     } else if (o == "drop")
       check(a[0]);
     else if (o == "return") {
-      require(!ret.empty() && ret == (a.empty() ? "void" : check(a[0])),
+      require(!ret.empty() &&
+                  accepts(ret, (a.empty() ? "void" : check(a[0], ret))),
               "invalid return");
     } else if (o == "break" || o == "continue")
       require(loops > 0, "outside loop");
@@ -177,30 +226,59 @@ struct Check {
         auto u = check(c, t);
         if (t.empty())
           t = u;
-        require(t == u && t != "void");
+        require((hint.empty() ? t == u : accepts(t, u)) && t != "void");
       }
       require(!t.empty(), "empty array needs type");
       return t + "[]";
     } else if (o == "call") {
       vector<string> types;
       for (auto &c : a) {
-        auto t = check(c);
+        string expected;
+        if (functions.contains(s) && types.size() + 1 < functions[s]->a.size())
+          expected = functions[s]->a[types.size()].type;
+        auto t = check(c, expected);
         require(t != "void");
         types.push_back(t);
       }
-      if (!functions.count(s))
+      if (!functions.count(s)) {
+        if (!types.empty() && dictionary(types[0])) {
+          if (s == "len" || s == "keys") {
+            require(types.size() == 1);
+            n.s = "$" + s;
+            return s == "len" ? "int" : "string[]";
+          }
+          if (s == "has" || s == "remove") {
+            require(types.size() == 2 && types[1] == "string");
+            n.s = "$" + s;
+            return "bool";
+          }
+        }
+        if (!types.empty() &&
+            (dictionary(types[0]) || layouts.contains(types[0])))
+          require(s == "print" || s == "println" || s == "toString",
+                  "unsupported operation " + s);
+        if (s == "sort" && types.size() == 1 && types[0].ends_with("[]")) {
+          auto t = element(types[0]);
+          require(!layouts.contains(t) && !dictionary(t),
+                  "cannot sort reference values");
+        }
         return nativeType(s, types);
+      }
       auto &f = *functions[s];
       require(s != "main", "main runs automatically");
       require(types.size() + 1 == f.a.size(), "argument count");
       for (size_t i = 0; i < types.size(); i++)
-        require(types[i] == f.a[i].type);
+        require(accepts(f.a[i].type, types[i]));
       return f.type;
     } else {
       if (o == "set") {
-        require(a[0].op == "get" || a[0].op == "index", "invalid target");
+        require(a[0].op == "get" || a[0].op == "index" || a[0].op == "field",
+                "invalid target");
         if (a[0].op == "get")
-          require(lookup(a[0].s).op != "const", "constant assignment");
+          require(
+              lookup(a[0].s).op != "const" &&
+                  !(a[0].s == "this" && lookup(a[0].s).op == "arg" && inMethod),
+              "constant assignment");
       }
       auto x = check(a[0]);
       require(x != "void");
@@ -209,13 +287,19 @@ struct Check {
         return x;
       }
       if (o == "index") {
+        if (dictionary(x)) {
+          require(check(a[1]) == "string", "expected string key");
+          n.type = x;
+          return mapped(x);
+        }
         require(check(a[1]) == "int");
         n.type = x;
         return x == "string" ? "string" : element(x);
       }
       if (o == "set" && (s == "++" || s == "--") && x == "float")
         a[1].s = "1.0";
-      require(check(a[1], x) == x);
+      auto rhs = check(a[1], x);
+      require(rhs == x || (s == "=" && accepts(x, rhs)));
       if (o == "set") {
         require(a[0].op != "index" || a[0].type != "string",
                 "immutable string");
@@ -243,6 +327,7 @@ struct Check {
   }
   void run(Node &root) {
     phase = "E0301 semantic";
+    lower(root);
     for (auto &f : root.a)
       if (f.op == "fn")
         require(functions.emplace(f.s, &f).second, "duplicate function");
@@ -252,7 +337,8 @@ struct Check {
     for (auto &[name, f] : functions) {
       pos = f->p;
       ret = f->type;
-      require(!ret.starts_with("void["));
+      inMethod = name.starts_with("@");
+      require(ret == "void" || valid(ret), "unknown return type " + ret);
       if (name == "main")
         require(ret == "void" && f->a.size() == 1, "expected main() -> void");
       scopes.emplace_back();

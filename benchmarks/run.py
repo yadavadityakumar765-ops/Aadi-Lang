@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as d:
 out = Path("benchmarks")
 (out/"results.json").write_text(json.dumps(rows,indent=2)+"\n")
 with (out/"results.csv").open("w") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+    writer = csv.DictWriter(f,fieldnames=rows[0],lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
 with (out/"REPORT.md").open("w") as f:

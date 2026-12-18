@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 names = check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"],
                      cwd=root).decode().split("\0")
-output = root / "build" / "Aadi-Lang-0.1.0.zip"
+output = root / "build" / "Aadi-Lang-0.2.0.zip"
 output.parent.mkdir(exist_ok=True)
 with ZipFile(output, "w", ZIP_DEFLATED) as archive:
     for name in sorted(filter(None, names)):

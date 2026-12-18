@@ -159,7 +159,7 @@ assert "BINARY" not in run("disassemble",src,"-O2").stdout
 assert "BINARY" in run("run",src,"--trace").stderr
 assert "reclaimed=500" in run("run",examples/'gc.aadi','--gc-stats').stderr
 assert ">>> 12\n" in run("repl",stdin="let x=6;\nfn f()->int{\nreturn x*2;\n}\nf()\n:exit\n").stdout
-assert run("--version").stdout=="Aadi 0.1.0\n"
+assert run("--version").stdout=="Aadi 0.2.0\n"
 run("run",src,"--bad",bad=True)
 run("run",src.parent/"absent.aadi",bad=True)
 count += 10
@@ -179,4 +179,59 @@ assert run("check",src,bad=True).stderr.count("E0201")==2
 src.write_text("print(1+2);")
 assert "bin +" in run("ast",src).stdout
 count+=2
+
+# v0.2.0 object layout, dispatch, references and typed dictionaries
+box = 'class Box { let x:int; fn add(n:int)->int {this.x+=n;return this.x;} }'
+base = 'class A {fn value()->int{return 1;} fn read()->int{return this.value();}}'
+child = 'class B extends A {fn value()->int{return 2;}}'
+for program, expected in [
+    (box+'let a=new Box();let b=new Box();a.x++;print(a.x,b.x,a==b);','1 0 false'),
+    (box+'let a=new Box();let b=a;print(a.add(4),b.x,a==b);','4 4 true'),
+    (box+'print(new Box().add(9));','9'),
+    (box+'let a=[new Box()];a[0].x=5;print(a[0].x);','5'),
+    (child+base+'let a:A=new B();print(a.read());','2'),
+    (base+child+'class C extends B{} print(new C().value());','2'),
+    (base+child+'let a:A[]=[new A(),new B()];print(a[0].value(),a[1].value());','1 2'),
+    ('class Link {let next:Link;} let a=new Link();a.next=a;print(a.next==a);','true'),
+    ('class Link {let next:Link;} for(let i=0;i<200;i++){let a=new Link();a.next=a;}print(200);','200'),
+    ('let d:dict<int>={};d["x"]=1;print(has(d,"x"),d["x"]++);','true 1'),
+    ('let d={"a":1,"a":2};print(len(d),d["a"]);','1 2'),
+    ('let d={"a":1,"b":2};let e=d;remove(e,"a");print(d["b"],remove(e,"a"));','2 false'),
+    ('let d:dict<dict<int>>={"a":{"b":3}};print(d["a"]["b"]);','3'),
+    ('let d={"ok":[1,2]};push(d["ok"],3);print(d["ok"]);','[1, 2, 3]'),
+    (box+'let d={"b":new Box()};print(d["b"].add(6));','6'),
+    ('fn size(a:dict<int>)->int{return len(a);} print(size({}));','0'),
+    ('let new=3;let class=4;print(new+class);','7')
+]:
+    good(program,expected)
+
+for program in [
+    'class A extends A{}', 'class A extends B{} class B extends A{}',
+    'class B extends Missing{}', 'class A{} class A{}',
+    'class A{let x:int;let x:string;}', 'class A{let x:Unknown;}',
+    'class A{fn constructor()->int{return 1;}}',
+    base+'class B extends A{fn value()->string{return "x";}}',
+    base+'class B extends A{fn value(x:int)->int{return x;}}',
+    'let x=new Nothing();', box+'let a=new Box(5);',
+    box+'new Box().add(false);', box+'print(new Box().bad);',
+    box+'new Box().x="bad";', box+'new Box().missing();',
+    'class Bad {fn f()->void{this=new Bad();}}',
+    'let d={};','let d={1:2};','let d={"a":1,"b":true};',
+    'let d={"a":1};d[1]=2;', 'let d={"a":1};d["a"]=false;',
+    'let d:dict<void>={};','let d={"a":1};has(d,1);',
+]:
+    src.write_text(program)
+    run('check',src,bad=True)
+    count+=1
+
+for program in ['let d={"x":1};print(d["y"]);',
+                'class Link{let next:Link;}print(new Link().next);']:
+    src.write_text(program)
+    for mode in ['--engine=ast','--engine=vm']:
+        run('run',src,mode,bad=True)
+    count+=1
+assert '>>> 9\n' in run('repl',stdin=box+'\nlet b=new Box();\nb.add(9)\n:exit\n').stdout
+count+=1
+good('class A{fn same(other:A)->bool{return this==other;}}class B extends A{} let b=new B();print(b.same(b));','true')
+good('class Box{let items:dict<int>;fn constructor(){this.items={};}} let b=new Box();b.items["a"]=5;print(b.items["a"]);','5')
 print(count,"cases passed")

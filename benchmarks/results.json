@@ -2,8 +2,8 @@
   {
     "example": "fibonacci",
     "engine": "ast-O0",
-    "median_ms": 3.05622,
-    "stdev_ms": 0.872325,
+    "median_ms": 2.1048,
+    "stdev_ms": 0.891665,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -11,26 +11,26 @@
   {
     "example": "fibonacci",
     "engine": "vm-O0",
-    "median_ms": 0.246946,
-    "stdev_ms": 0.0768,
-    "compile_cli_ms": 5.1618,
+    "median_ms": 0.172526,
+    "stdev_ms": 0.038345,
+    "compile_cli_ms": 2.5242,
     "bytes": 388,
     "collections": 1
   },
   {
     "example": "fibonacci",
     "engine": "vm-O2",
-    "median_ms": 0.246253,
-    "stdev_ms": 0.096645,
-    "compile_cli_ms": 3.0849,
+    "median_ms": 0.177643,
+    "stdev_ms": 0.063167,
+    "compile_cli_ms": 2.7943,
     "bytes": 388,
     "collections": 1
   },
   {
     "example": "iterative",
     "engine": "ast-O0",
-    "median_ms": 0.053202,
-    "stdev_ms": 0.013189,
+    "median_ms": 0.038377,
+    "stdev_ms": 0.008116,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -38,26 +38,26 @@
   {
     "example": "iterative",
     "engine": "vm-O0",
-    "median_ms": 0.038166,
-    "stdev_ms": 0.0154,
-    "compile_cli_ms": 3.5631,
+    "median_ms": 0.04024,
+    "stdev_ms": 0.051674,
+    "compile_cli_ms": 2.6589,
     "bytes": 519,
     "collections": 1
   },
   {
     "example": "iterative",
     "engine": "vm-O2",
-    "median_ms": 0.041324,
-    "stdev_ms": 0.052025,
-    "compile_cli_ms": 4.1639,
+    "median_ms": 0.043594,
+    "stdev_ms": 0.004031,
+    "compile_cli_ms": 2.424,
     "bytes": 519,
     "collections": 1
   },
   {
     "example": "sieve",
     "engine": "ast-O0",
-    "median_ms": 0.277332,
-    "stdev_ms": 0.287894,
+    "median_ms": 0.312363,
+    "stdev_ms": 0.108332,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -65,26 +65,26 @@
   {
     "example": "sieve",
     "engine": "vm-O0",
-    "median_ms": 0.119959,
-    "stdev_ms": 0.029645,
-    "compile_cli_ms": 4.0846,
-    "bytes": 1034,
+    "median_ms": 0.107049,
+    "stdev_ms": 0.03326,
+    "compile_cli_ms": 2.5385,
+    "bytes": 1035,
     "collections": 1
   },
   {
     "example": "sieve",
     "engine": "vm-O2",
-    "median_ms": 0.093996,
-    "stdev_ms": 0.087293,
-    "compile_cli_ms": 3.7964,
-    "bytes": 1034,
+    "median_ms": 0.124784,
+    "stdev_ms": 0.088385,
+    "compile_cli_ms": 2.5086,
+    "bytes": 1035,
     "collections": 1
   },
   {
     "example": "merge_sort",
     "engine": "ast-O0",
-    "median_ms": 0.22165,
-    "stdev_ms": 0.047892,
+    "median_ms": 0.199034,
+    "stdev_ms": 0.039084,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -92,26 +92,26 @@
   {
     "example": "merge_sort",
     "engine": "vm-O0",
-    "median_ms": 0.132263,
-    "stdev_ms": 0.113381,
-    "compile_cli_ms": 3.8351,
-    "bytes": 1773,
+    "median_ms": 0.104795,
+    "stdev_ms": 0.03774,
+    "compile_cli_ms": 2.5744,
+    "bytes": 1774,
     "collections": 1
   },
   {
     "example": "merge_sort",
     "engine": "vm-O2",
-    "median_ms": 0.134196,
-    "stdev_ms": 0.314572,
-    "compile_cli_ms": 4.1572,
-    "bytes": 1773,
+    "median_ms": 0.102282,
+    "stdev_ms": 0.01551,
+    "compile_cli_ms": 2.4637,
+    "bytes": 1774,
     "collections": 1
   },
   {
     "example": "matrix_multiplication",
     "engine": "ast-O0",
-    "median_ms": 0.059005,
-    "stdev_ms": 0.01165,
+    "median_ms": 0.07447,
+    "stdev_ms": 0.113781,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -119,26 +119,26 @@
   {
     "example": "matrix_multiplication",
     "engine": "vm-O0",
-    "median_ms": 0.05577,
-    "stdev_ms": 0.072193,
-    "compile_cli_ms": 4.9452,
-    "bytes": 1217,
+    "median_ms": 0.058407,
+    "stdev_ms": 0.008384,
+    "compile_cli_ms": 2.7568,
+    "bytes": 1219,
     "collections": 1
   },
   {
     "example": "matrix_multiplication",
     "engine": "vm-O2",
-    "median_ms": 0.073084,
-    "stdev_ms": 0.089433,
-    "compile_cli_ms": 3.3803,
-    "bytes": 1217,
+    "median_ms": 0.07413,
+    "stdev_ms": 0.048822,
+    "compile_cli_ms": 3.014,
+    "bytes": 1219,
     "collections": 1
   },
   {
     "example": "reversal",
     "engine": "ast-O0",
-    "median_ms": 0.029429,
-    "stdev_ms": 0.035604,
+    "median_ms": 0.035253,
+    "stdev_ms": 0.004889,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -146,26 +146,26 @@
   {
     "example": "reversal",
     "engine": "vm-O0",
-    "median_ms": 0.030374,
-    "stdev_ms": 0.017221,
-    "compile_cli_ms": 3.943,
+    "median_ms": 0.028232,
+    "stdev_ms": 0.002228,
+    "compile_cli_ms": 2.1633,
     "bytes": 471,
     "collections": 1
   },
   {
     "example": "reversal",
     "engine": "vm-O2",
-    "median_ms": 0.029188,
-    "stdev_ms": 0.006082,
-    "compile_cli_ms": 3.9829,
+    "median_ms": 0.031537,
+    "stdev_ms": 0.033392,
+    "compile_cli_ms": 2.1389,
     "bytes": 471,
     "collections": 1
   },
   {
     "example": "gc",
     "engine": "ast-O0",
-    "median_ms": 0.916624,
-    "stdev_ms": 0.216156,
+    "median_ms": 0.951148,
+    "stdev_ms": 0.28118,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 8
@@ -173,26 +173,26 @@
   {
     "example": "gc",
     "engine": "vm-O0",
-    "median_ms": 1.06738,
-    "stdev_ms": 0.462911,
-    "compile_cli_ms": 3.481,
+    "median_ms": 0.826284,
+    "stdev_ms": 0.16229,
+    "compile_cli_ms": 2.6242,
     "bytes": 407,
     "collections": 8
   },
   {
     "example": "gc",
     "engine": "vm-O2",
-    "median_ms": 0.740474,
-    "stdev_ms": 0.217256,
-    "compile_cli_ms": 3.0835,
+    "median_ms": 0.929656,
+    "stdev_ms": 0.070086,
+    "compile_cli_ms": 2.6115,
     "bytes": 407,
     "collections": 8
   },
   {
     "example": "binary_power",
     "engine": "ast-O0",
-    "median_ms": 0.034334,
-    "stdev_ms": 0.020789,
+    "median_ms": 0.029053,
+    "stdev_ms": 0.004543,
     "compile_cli_ms": null,
     "bytes": null,
     "collections": 1
@@ -200,18 +200,18 @@
   {
     "example": "binary_power",
     "engine": "vm-O0",
-    "median_ms": 0.037598,
-    "stdev_ms": 0.035077,
-    "compile_cli_ms": 3.9734,
+    "median_ms": 0.032358,
+    "stdev_ms": 0.03785,
+    "compile_cli_ms": 2.6851,
     "bytes": 591,
     "collections": 1
   },
   {
     "example": "binary_power",
     "engine": "vm-O2",
-    "median_ms": 0.033644,
-    "stdev_ms": 0.053012,
-    "compile_cli_ms": 3.2585,
+    "median_ms": 0.037335,
+    "stdev_ms": 0.071798,
+    "compile_cli_ms": 2.4765,
     "bytes": 591,
     "collections": 1
   }

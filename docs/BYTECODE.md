@@ -17,3 +17,7 @@ Each instruction has a one-byte opcode (order in code.hpp), u32 argument, u32 so
 | RETURN | Leave the frame with one result |
 
 load checks version, truncation, field bounds, instruction IDs and jumps. verify follows reachable edges and checks stack heights and user function arity. This is structural validation. It does not prove type safety of arbitrary files. Execute trusted bytecode only.
+
+## 0.2.0 additions
+
+The encoding stays at v2. Compiler-generated calls use $new.Class for factories, $object.Class for allocation and @Class.method for virtual calls. Dynamic dispatch replaces the class prefix with the concrete receiver tag. Dictionary operations use $dict, $len, $keys, $has and $remove. PEEK_INDEX carries the update operator so simple assignment can insert a missing key. Older bytecode is readable by the new runtime. New operations require a 0.2.0 runtime.

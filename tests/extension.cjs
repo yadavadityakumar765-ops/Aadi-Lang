@@ -8,9 +8,10 @@ exports.run = async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aadi-host-"));
   for (const [command, source, message] of [
     ["check", "let x:int=true;", "expected int"],
+    ["check", "class X {} print(new X().bad);", "unknown field"],
     ["run", "print(1/0);", "division by zero"]
   ]) {
-    const file = path.join(dir, command + ".aadi");
+    const file = path.join(dir, command + source.length + ".aadi");
     fs.writeFileSync(file, source);
     const doc = await vscode.workspace.openTextDocument(file);
     await vscode.window.showTextDocument(doc);

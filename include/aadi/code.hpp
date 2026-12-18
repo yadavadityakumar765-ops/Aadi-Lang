@@ -112,7 +112,7 @@ struct Compiler {
       if (t.op == "index") {
         emit(t.a[0]);
         emit(t.a[1]);
-        put(PeekIndex);
+        put(PeekIndex, s);
       } else
         emit(t);
       emit(a[1]);
@@ -421,7 +421,7 @@ struct VM : Runtime {
         else {
           auto idx = pop();
           auto a = get<Array>(pop());
-          a->at(indexOf(idx, a->size())) = r;
+          target(heap, a, idx) = r;
         }
         stack.push_back(sign == "++" || sign == "--" ? old : r);
         break;
@@ -433,7 +433,7 @@ struct VM : Runtime {
           stack.push_back(a);
           stack.push_back(i);
         }
-        stack.push_back(at(a, i));
+        stack.push_back(at(a, i, op == PeekIndex && s == "="));
         break;
       }
       case Unary:
@@ -465,9 +465,10 @@ struct VM : Runtime {
         require(size_t(k) <= stack.size(), "missing operands");
         List a(stack.end() - k, stack.end());
         stack.resize(stack.size() - k);
-        stack.push_back(op == Make      ? heap.alloc(std::move(a))
-                        : p.contains(s) ? run(p, s, std::move(a))
-                                        : native(heap, s, std::move(a)));
+        auto callee = op == Call ? dispatch(s, a) : s;
+        stack.push_back(op == Make           ? heap.alloc(std::move(a))
+                        : p.contains(callee) ? run(p, callee, std::move(a))
+                                             : native(heap, s, std::move(a)));
         break;
       }
       case Return:

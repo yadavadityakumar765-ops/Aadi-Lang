@@ -4,10 +4,22 @@ namespace aadi {
 using I = int64_t;
 struct Value;
 using List = vector<Value>;
-using Array = shared_ptr<List>;
+struct Storage;
+using Array = shared_ptr<Storage>;
 struct Value : variant<monostate, I, double, bool, string, Array> {
   using variant::variant;
 };
+struct Storage : List {
+  string tag;
+  map<string, size_t> keys;
+  explicit Storage(List values) : List(std::move(values)) {}
+};
+string dispatch(const string &name, const List &args) {
+  if (!name.starts_with("@"))
+    return name;
+  auto obj = get<Array>(args.at(0));
+  return "@" + obj->tag + name.substr(name.find('.'));
+}
 I integer(const Value &v) { return get<I>(v); }
 double number(const Value &v) {
   return v.index() == 1 ? integer(v) : get<double>(v);
@@ -28,6 +40,19 @@ string str(const Value &v, int depth = 0) {
   case 4:
     return get<string>(v);
   case 5: {
+    auto obj = get<Array>(v);
+    if (obj->tag == "$dict") {
+      string out = "{";
+      for (auto &[key, i] : obj->keys) {
+        if (out.size() > 1)
+          out += ", ";
+        out += key + ": " + str(obj->at(i), depth + 1);
+        require(out.size() <= 16777216, "output limit");
+      }
+      return out + "}";
+    }
+    if (!obj->tag.empty())
+      return "<" + obj->tag + ">";
     string s = "[";
     for (auto &x : *get<Array>(v)) {
       if (s.size() > 1)
@@ -42,6 +67,24 @@ string str(const Value &v, int depth = 0) {
   }
 }
 struct Heap {
+  // At runtime teardown the registry may still own self-referential objects.
+  void release() {
+    for (auto &obj : objects)
+      obj->clear();
+    objects.clear();
+  }
+  ~Heap() { release(); }
+  Heap() = default;
+  Heap(Heap &&) = default;
+  Heap &operator=(Heap &&other) {
+    release();
+    objects = std::move(other.objects);
+    reclaimed = other.reclaimed;
+    collections = other.collections;
+    limit = other.limit;
+    threshold = other.threshold;
+    return *this;
+  }
   vector<Array> objects;
   size_t reclaimed = 0, collections = 0, limit = 64 << 20, threshold = 64;
   void collect() {
@@ -77,7 +120,7 @@ struct Heap {
   size_t bytesUsed(size_t extra = 0) const {
     size_t bytes = extra;
     for (auto &a : objects)
-      bytes += sizeof(List) + a->size() * sizeof(Value);
+      bytes += sizeof(Storage) + a->size() * sizeof(Value);
     return bytes;
   }
   void budget(size_t extra) {
@@ -88,8 +131,8 @@ struct Heap {
   Value alloc(List a) {
     if (objects.size() >= threshold)
       collect();
-    budget(sizeof(List) + a.size() * sizeof(Value));
-    objects.push_back(make_shared<List>(std::move(a)));
+    budget(sizeof(Storage) + a.size() * sizeof(Value));
+    objects.push_back(make_shared<Storage>(std::move(a)));
     return objects.back();
   }
 };
@@ -188,15 +231,75 @@ size_t indexOf(Value i, size_t len) {
   require(j >= 0 && size_t(j) < len, "index out of bounds");
   return j;
 }
-Value at(Value x, Value i) {
+Value &target(Heap &h, Array a, Value index) {
+  if (a->tag != "$dict")
+    return a->at(indexOf(index, a->size()));
+  auto key = get<string>(index);
+  if (!a->keys.contains(key)) {
+    h.budget(sizeof(Value));
+    a->keys.emplace(key, a->size());
+    a->emplace_back();
+  }
+  return a->at(a->keys.at(key));
+}
+Value at(Value x, Value i, bool writing = false) {
   if (x.index() == 4) {
     auto &s = get<string>(x);
     return string(1, s[indexOf(i, s.size())]);
   }
   auto a = get<Array>(x);
-  return a->at(indexOf(i, a->size()));
+  if (a->tag == "$dict") {
+    auto key = get<string>(i);
+    if (!a->keys.contains(key)) {
+      if (writing)
+        return {};
+      fail("missing key " + key);
+    }
+    return a->at(a->keys.at(key));
+  }
+  Value result = a->at(indexOf(i, a->size()));
+  require(writing || result.index() != 0, "uninitialized field");
+  return result;
 }
 Value native(Heap &h, string f, List a) {
+  if (f == "$empty")
+    return {};
+  if (f.starts_with("$object.")) {
+    auto obj = get<Array>(h.alloc(std::move(a)));
+    obj->tag = f.substr(8);
+    return obj;
+  }
+  if (f == "$dict") {
+    auto d = get<Array>(h.alloc({}));
+    d->tag = "$dict";
+    for (size_t i = 0; i < a.size(); i += 2)
+      target(h, d, a[i]) = a.at(i + 1);
+    return d;
+  }
+  if (f.starts_with("$")) {
+    auto d = get<Array>(a.at(0));
+    if (f == "$len")
+      return I(d->size());
+    if (f == "$keys") {
+      List keys;
+      for (auto &[k, _] : d->keys)
+        keys.emplace_back(k);
+      return h.alloc(std::move(keys));
+    }
+    auto key = get<string>(a.at(1));
+    if (f == "$has")
+      return d->keys.contains(key);
+    require(f == "$remove", "invalid intrinsic");
+    if (!d->keys.contains(key))
+      return false;
+    size_t offset = d->keys.at(key);
+    d->erase(d->begin() + offset);
+    d->keys.erase(key);
+    for (auto &[_, i] : d->keys)
+      if (i > offset)
+        --i;
+    return true;
+  }
   if (f == "print" || f == "println") {
     for (size_t i = 0; i < a.size(); i++)
       cout << (i ? " " : "") << str(a[i]);

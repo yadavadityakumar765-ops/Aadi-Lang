@@ -8,6 +8,7 @@ struct Tree : Runtime {
     Value value;
   };
   Value call(string name, List args) {
+    name = dispatch(name, args);
     if (!functions.contains(name))
       return native(heap, name, std::move(args));
     Trace trace(name);
@@ -64,9 +65,9 @@ struct Tree : Runtime {
         idx = eval(t.a[1], f);
       }
       auto target = [&]() -> Value & {
-        return arr ? arr->at(indexOf(idx, arr->size())) : slot(f, t.s);
+        return arr ? aadi::target(heap, arr, idx) : slot(f, t.s);
       };
-      old = target();
+      old = arr ? at(arr, idx, s == "=") : target();
       auto y = e(1);
       pos = n.p;
       target() = s == "=" ? y : binary(s.substr(0, 1), old, y);

@@ -1,4 +1,4 @@
-# Aadi 0.1.0 language specification
+# Aadi 0.2.0 language specification
 
 Aadi uses static types, lexical scopes and mandatory initialization. A file is a script with optional named functions. Top-level statements run once in order. If defined, `fn main() -> void` runs once after the script. Calling main explicitly is an error.
 
@@ -28,15 +28,22 @@ Assignments return the stored value. Postfix ++ and -- return the previous numbe
 
 Blocks introduce bindings that hide outer declarations. Repeating a name in one scope fails. Function arguments are passed by value, including shared array handles. Functions can reference globals, but reading one before initialization traps. A non-void function needs an explicit return on every statically visible path. Loop termination is not used to prove returns. A continue in a for loop runs the update before testing the condition again. Both engines allow 128 nested function calls by default.
 
+## Objects and dictionaries
+
+[Classes and dictionaries](OBJECTS.md) covers construction, inherited fields, overriding and string-keyed lookup. A class type accepts instances of its subclasses. Arrays and dictionaries are invariant because they can be mutated. The checker resolves member names against the declared type. Runtime method selection uses the concrete class. Methods receive an implicit receiver named `this`.
+
 ## Syntax
 
 Use // to end a line or /* and */ for a non-nesting block comment. String escapes support newline, tab, carriage return, double quote and backslash. Statements end in semicolons except blocks and control structures. See [the grammar](GRAMMAR.md) for binding rules.
 
 ```ebnf
-program = {function | statement};
+program = {class | function | statement};
+class = "class", id, ["extends",id], "{", {field | function | constructor}, "}";
+field = "let", id, ":", type, ";";
+constructor = "fn", "constructor", "(", [param,{",",param}], ")", ["->","void"], block;
 function = "fn", id, "(", [param,{",",param}], ")", "->", type, block;
 param = id, ":", type;
-type = ("int"|"float"|"bool"|"string"|"void"), {"[]"};
+type = ("int"|"float"|"bool"|"string"|"void"|id|"dict","<",type,">"), {"[]"};
 block = "{", {statement}, "}";
 statement = block | "if", condition, statement, ["else",statement]
  | "while", condition, statement | "for","(",simple,";",expr,";",expr,")",statement
@@ -44,8 +51,9 @@ statement = block | "if", condition, statement, ["else",statement]
 condition = "(",expr,")";
 simple = ("let"|"const"),id,[":",type],"=",expr | expr;
 expr = unary,{binary,unary};
-unary = ("!"|"-"|"~"),unary | atom,{"[",expr,"]"},["++"|"--"];
-atom = literal | id,["(",args,")"] | "[",args,"]" | "(",expr,")";
+unary = ("!"|"-"|"~"),unary | atom,{"[",expr,"]" | ".",id,["(",args,")"]},["++"|"--"];
+dictionary = "{", [expr,":",expr,{",",expr,":",expr}], "}";
+atom = literal | dictionary | "new",id,"(",args,")" | id,["(",args,")"] | "[",args,"]" | "(",expr,")";
 args = [expr,{",",expr}];
 ```
 Binary groups from lowest to highest are assignment (right associative),
@@ -56,4 +64,4 @@ discard shifted bits. Zero divisors and invalid indices trap. Strings use UTF-8
 bytes. Arrays share mutable storage and compare by identity. Empty literals
 need a declared element type. Constants protect bindings. Functions can call
 later functions. Globals initialize in source order before implicit main.
-Return values must match exactly. Recursion is bounded.
+Return types must match, allowing a subclass where its base is expected. Recursion is bounded.

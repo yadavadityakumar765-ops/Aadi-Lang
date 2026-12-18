@@ -2,8 +2,8 @@
  {"name":"comment.line.aadi","match":"//.*$"},
  {"name":"comment.block.aadi","begin":"/\\*","end":"\\*/"},
  {"name":"string.quoted.double.aadi","begin":"\"","end":"\"","patterns":[{"name":"constant.character.escape.aadi","match":"\\\\."}]},
- {"name":"keyword.control.aadi","match":"\\b(fn|return|let|const|while|for|break|continue|if|else)\\b"},
- {"name":"storage.type.aadi","match":"\\b(int|float|bool|string|void)\\b"},
+ {"name":"keyword.control.aadi","match":"\\b(class|extends|new|this|fn|return|let|const|while|for|break|continue|if|else)\\b"},
+ {"name":"storage.type.aadi","match":"\\b(dict|int|float|bool|string|void)\\b"},
  {"name":"constant.language.aadi","match":"\\b(true|false)\\b"},
  {"name":"constant.numeric.aadi","match":"\\b[0-9]+(\\.[0-9]+)?\\b"},
  {"name":"entity.name.function.aadi","match":"\\b\\w+(?=\\s*\\()"}

@@ -1,3 +1,4 @@
+import {Guide} from "./Guide";
 import React, {useState, useRef} from "react";
 import {createRoot} from "react-dom/client";
 import CodeMirror from "@uiw/react-codemirror";
@@ -13,7 +14,7 @@ function Tree({node}:{node:Branch}) {
 }
 
 function Playground(){
-  const [name,select]=useState("fibonacci.aadi");
+  const [name,select]=useState("student.aadi");
   const [code,edit]=useState(examples[name]);
   const [engine,setEngine]=useState("vm"), [level,optimize]=useState("-O0");
   const [dark,toggle]=useState(true),[busy,setBusy]=useState(false);
@@ -29,14 +30,14 @@ function Playground(){
     const task=new Worker("./worker.js");
     worker.current=task;
     setBusy(true);
-    task.onmessage=e=>{show(e.data);stop()};
-    task.onerror=e=>{show({command,output:"",time:"",error:e.message});stop()};
+    task.onmessage=e=>{if(worker.current!==task)return;show(e.data);stop()};
+    task.onerror=e=>{if(worker.current!==task)return;show({command,output:"",time:"",error:e.message});stop()};
     task.postMessage({code,command,engine,level});
   }
   return <main className={dark?"dark":""}>
-    <header><strong><i>λ</i> Aadi Playground</strong><small>0.1.0</small>
-      <button onClick={()=>toggle(!dark)}>{dark?"Light":"Dark"} theme</button></header>
-    <nav><select aria-label="Example" value={name} onChange={e=>{select(e.target.value);edit(examples[e.target.value])}}>
+    <header><strong><img src="./aadi-mark.svg" width="42" height="42" alt=""/> Aadi Playground</strong><small>0.2.0</small>
+      <a href="#guide/objects">Docs</a><button onClick={()=>toggle(!dark)}>{dark?"Light":"Dark"} theme</button></header><Guide/>
+    <nav><select aria-label="Example" value={name} onChange={e=>{stop();show({command:"",output:"",error:"",time:""});select(e.target.value);edit(examples[e.target.value])}}>
       {Object.keys(examples).map(x=><option key={x}>{x}</option>)}</select>
       <a download={name} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(code)}>Download ↓</a>
       <select aria-label="Engine" value={engine} onChange={e=>setEngine(e.target.value)}>

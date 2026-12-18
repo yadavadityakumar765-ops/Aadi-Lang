@@ -20,3 +20,7 @@ Both engines use nativeType in check.hpp and native in value.hpp. N denotes matc
 | toString(T) | string using print formatting |
 | assert(bool) | void or an assertion error |
 | clock() | float monotonic seconds with unspecified origin |
+
+## Dictionaries
+
+For a dict<T>, len returns an int, keys returns a sorted string[] snapshot, has takes a string key and returns bool, and remove takes a string key and returns whether the dictionary changed. Index assignment inserts a missing key. Reading or incrementing a missing key raises a runtime error.

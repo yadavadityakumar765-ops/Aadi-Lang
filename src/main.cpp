@@ -49,7 +49,7 @@ void report(Error e) {
 }
 void repl() {
   file = "<repl>";
-  cout << "Aadi Programming Language 0.1.0\n";
+  cout << "Aadi Programming Language 0.2.0\n";
   string line, history, pending;
   Tree tree;
   VM vm;
@@ -162,7 +162,7 @@ int cli(int argc, char **argv) {
     return 0;
   }
   if (cmd == "--version") {
-    cout << "Aadi 0.1.0\n";
+    cout << "Aadi 0.2.0\n";
     return 0;
   }
   if (cmd == "help" || cmd == "--help") {

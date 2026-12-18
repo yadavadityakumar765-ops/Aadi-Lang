@@ -1,0 +1,16 @@
+class Student {
+    let name: string;
+    let age: int;
+
+    fn constructor(name: string, age: int) {
+        this.name = name;
+        this.age = age;
+    }
+
+    fn introduce() -> void {
+        print("Hello, I am " + this.name);
+    }
+}
+
+let student = new Student("Aditya", 18);
+student.introduce();

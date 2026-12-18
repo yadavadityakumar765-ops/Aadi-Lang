@@ -1,6 +1,6 @@
-# Aadi 0.1.0 progress
+# Aadi development history
 
-## Milestone log
+## 0.1.0 milestone log
 
 1. Added the CMake project, CTest entry point, grammar and language specification.
 2. Added tokens, spans, escapes and lexical errors.
@@ -17,12 +17,12 @@
 13. Built Aadi Playground and ran a Chromium smoke test against real WebAssembly.
 14. Wrote guides, an interview walkthrough, CI configuration and the local project report.
 
-## Current milestone and next steps
+## 0.1.0 release verification
 
 Local release verification passed. The current focus is cross-platform and editor validation.
 Verified VS Code diagnostics, Linux and Windows CI, and GitHub Pages deployment. Check GitHub Actions for the macOS jobs. Next add typed bytecode validation and string memory accounting. Known limitations include incomplete memory accounting and missing source snippets in serialized execution. See PROJECT_REPORT.md.
 
-## Tests
+## 0.1.0 tests
 
 182 native cases passed with zero failures in each of default, Release and sanitized Debug. The Chromium smoke test passed independently.
 
@@ -34,3 +34,14 @@ cmake --preset sanitize
 cmake --build build-san
 ctest --test-dir build-san --output-on-failure
 ```
+
+## 0.2.0 verification
+
+- Added classes, typed fields, constructors, single inheritance, overrides and dictionary operations to both backends. New examples cover Student, inherited dispatch and dictionary mutation.
+- Checked 230 cases with zero failures in the default, Release and ASan/UBSan builds. Executing a factorial bytecode file produced by 0.1.0 still prints 720.
+- Built Aadi Playground with WebAssembly and a local Docs section. Chromium passed the five program examples, documentation navigation and compiler inspection checks.
+- Tested both commands in VS Code 1.108.0, including a missing-field diagnostic. Packaged the 0.2.0 VSIX. Marketplace publication requires a publisher account.
+- Reran the eight benchmark workloads. See benchmarks/REPORT.md.
+- Next work includes explicit parent constructor calls, full dictionary memory accounting and typed bytecode verification.
+
+Repeat with the CMake commands above. Use the browser and VS Code instructions in their respective README files.

@@ -1,0 +1,5 @@
+let scores: dict<int> = {"Ada": 10, "Lin": 8};
+scores["Ada"] += 2;
+scores["Jo"] = 9;
+remove(scores, "Lin");
+print(keys(scores), scores["Ada"], len(scores));

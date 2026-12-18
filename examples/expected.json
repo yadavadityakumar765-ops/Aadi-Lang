@@ -26,5 +26,8 @@
   "frequency": "[0, 2, 3, 1]",
   "gc": "499",
   "scopes": "inner\nouter",
-  "library": "AADI"
+  "library": "AADI",
+  "student": "Hello, I am Aditya",
+  "inheritance": "Milo says woof",
+  "dictionary": "[Ada, Jo] 12 2"
 }

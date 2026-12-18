@@ -13,7 +13,12 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.on("pageerror", lambda err: print(err))
     page.goto(f"http://127.0.0.1:{server.server_port}")
-    for engine, example, answer in [('vm','fibonacci.aadi','55'),('ast','factorial.aadi','720')]:
+    page.get_by_text("Docs",exact=True).click()
+    expect(page.locator(".prose h1")).to_have_text("Classes and dictionaries")
+    page.get_by_text("Back to editor").click()
+    for engine, example, answer in [('vm','student.aadi','Hello, I am Aditya'),
+                                    ('ast','inheritance.aadi','Milo says woof'),
+                                    ('vm','dictionary.aadi','[Ada, Jo] 12 2'),('vm','fibonacci.aadi','55'),('ast','factorial.aadi','720')]:
         page.get_by_label("Engine").select_option(engine)
         page.get_by_label("Example").select_option(example)
         page.get_by_text("▶ Run").click()

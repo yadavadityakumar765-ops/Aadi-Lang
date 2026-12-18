@@ -1,10 +1,13 @@
 # Aadi grammar
 
 ```ebnf
-program = {function | statement};
+program = {class | function | statement};
+class = "class", id, ["extends",id], "{", {field | function | constructor}, "}";
+field = "let", id, ":", type, ";";
+constructor = "fn", "constructor", "(", [param,{",",param}], ")", ["->","void"], block;
 function = "fn", id, "(", [param,{",",param}], ")", "->", type, block;
 param = id, ":", type;
-type = ("int"|"float"|"bool"|"string"|"void"), {"[]"};
+type = ("int"|"float"|"bool"|"string"|"void"|id|"dict","<",type,">"), {"[]"};
 block = "{", {statement}, "}";
 statement = block | "if", condition, statement, ["else",statement]
  | "while", condition, statement | "for","(",simple,";",expr,";",expr,")",statement
@@ -12,8 +15,9 @@ statement = block | "if", condition, statement, ["else",statement]
 condition = "(",expr,")";
 simple = ("let"|"const"),id,[":",type],"=",expr | expr;
 expr = unary,{binary,unary};
-unary = ("!"|"-"|"~"),unary | atom,{"[",expr,"]"},["++"|"--"];
-atom = literal | id,["(",args,")"] | "[",args,"]" | "(",expr,")";
+unary = ("!"|"-"|"~"),unary | atom,{"[",expr,"]" | ".",id,["(",args,")"]},["++"|"--"];
+dictionary = "{", [expr,":",expr,{",",expr,":",expr}], "}";
+atom = literal | dictionary | "new",id,"(",args,")" | id,["(",args,")"] | "[",args,"]" | "(",expr,")";
 args = [expr,{",",expr}];
 ```
 Binary groups from lowest to highest are assignment (right associative),
@@ -24,7 +28,7 @@ discard shifted bits. Zero divisors and invalid indices trap. Strings use UTF-8
 bytes. Arrays share mutable storage and compare by identity. Empty literals
 need a declared element type. Constants protect bindings. Functions can call
 later functions. Globals initialize in source order before implicit main.
-Return values must match exactly. Recursion is bounded.
+Return types must match, allowing a subclass where its base is expected. Recursion is bounded.
 
 
 Identifiers start with a letter or underscore and continue with letters, digits or underscores. Literals are decimal integers, decimal fractions, quoted strings and the words true and false. Whitespace and comments separate tokens.
