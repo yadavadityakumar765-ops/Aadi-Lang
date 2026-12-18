@@ -1,4 +1,4 @@
-name: Publish Aadi Workbench 0.2.1
+name: Publish Aadi Workbench 0.3.0
 on:
   workflow_dispatch:
 permissions:
@@ -15,10 +15,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/contents/aadi-workbench-0.2.1.vsix?ref=a62bfa3a467e3098d110c5f5ee12f0c7571bf3ae" --jq .content | base64 -d > aadi-workbench-0.2.1.vsix
-          echo 'dc190c3b846e52dc9a25c8c7fc7021f5ccd414a7c8d6de87135225d63c5ea230  aadi-workbench-0.2.1.vsix' | sha256sum -c -
+          gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" -p aadi-workbench-0.3.0.vsix
+          echo '3563ed6aaeeeb2785d76ae788209832071d71409b4b412ad60d5eab941cca21c  aadi-workbench-0.3.0.vsix' | sha256sum -c -
           npm install --ignore-scripts --no-audit --no-fund @vscode/vsce@4.1.1
-      - name: Verify publisher access and publish
+      - name: Verify publisher access
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
@@ -27,4 +27,8 @@ jobs:
             exit 1
           fi
           node_modules/.bin/vsce verify-pat aadi-lang
-          node_modules/.bin/vsce publish --packagePath aadi-workbench-0.2.1.vsix
+      - name: Publish Workbench 0.3.0
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          node_modules/.bin/vsce publish --packagePath aadi-workbench-0.3.0.vsix
