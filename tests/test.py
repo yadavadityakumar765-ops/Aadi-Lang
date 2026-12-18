@@ -308,6 +308,24 @@ package.mkdir()
 good(pkg('install',package)+'print(twice(4));',8)
 assert pkg('list')==pkg('verify')=='math 1.0.0\n'
 count+=1
+def library(name, deps, code):
+    folder=base_dir/name
+    folder.mkdir(exist_ok=True)
+    (folder/'aadi.json').write_text(json.dumps(dict(name=name,version="1.0.0",dependencies=deps)))
+    (folder/'main.aadi').write_text(code)
+    return folder
+
+lib=library('outer',{'inner':'1.0.0'},'import "../inner/main.aadi";')
+library('inner',{'outer':'1.0.0'},'')
+pkg('install',lib,bad=True)
+library('inner',{},'fn triple(i:int)->int{return i*3;}')
+good(pkg('install',lib)+'print(triple(3));',9)
+pkg('verify')
+demo=base_dir/'debug.aadi'
+demo.write_text('let x=4;\nprint(x);\n')
+debugger=subprocess.run([exe,'debug',demo],input='break 2\nc\nvars\nc\n',text=True,capture_output=True,timeout=10)
+assert debugger.stdout.strip()=='4' and 'x = 4' in debugger.stderr,debugger
+count+=2
 pkg('install',package,bad=True)
 count+=1
 (base_dir/'packages/math/main.aadi').write_text('print(0);')

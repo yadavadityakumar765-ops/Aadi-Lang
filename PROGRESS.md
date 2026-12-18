@@ -78,3 +78,5 @@ Packaged the 0.2.0 Playground WebAssembly compiler with the VS Code extension. V
 ## 0.3.0 release checks
 
 CTest passed with dependency resolution, cycle rejection and interactive breakpoint tests. Linux VS Code host tests and the three Workbench regression tests passed with the rebuilt 0.3.0 WebAssembly runtime. The Marketplace workflow verified the 0.2.1 package and reported a missing VSCE_PAT secret.
+
+The full local suite passed 279 cases. Chromium verified both playground engines, inspection views and all eight interactive lessons. The user confirmed that Workbench 0.2.1 ran the greeting on Windows.

@@ -11,7 +11,7 @@
 
 Launch **Aadi Console** from Start or use **Aadi: Select Compiler** in VS Code to select `%LOCALAPPDATA%\Programs\Aadi\aadi.exe`. The installer is unsigned and installs for the current user.
 
-[Download Aadi Workbench 0.2.1](https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/a62bfa3a467e3098d110c5f5ee12f0c7571bf3ae/aadi-workbench-0.2.1.vsix). In VS Code use **Extensions: Install from VSIX**, open a saved .aadi file and choose **Run Aadi File (Built-in)** for offline execution.
+[Previous Workbench 0.2.1](https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/a62bfa3a467e3098d110c5f5ee12f0c7571bf3ae/aadi-workbench-0.2.1.vsix). In VS Code use **Extensions: Install from VSIX**, open a saved .aadi file and choose **Run Aadi File (Built-in)** for offline execution.
 
 
 
@@ -33,7 +33,7 @@ This prints 4, 9 and 16 on separate lines. Try [34 examples](examples/) or read 
 
 ## Using 0.3.0
 
-The [0.2.0 downloads](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v0.2.0) are the stable release. Build this branch locally for [modules, file I/O, exceptions and JSON](docs/MODULES.md), private and static members, and explicit parent calls. Use `python3 scripts/aadi-pkg.py --help` for offline package installation.
+Use the 0.3.0 downloads above for [modules, file I/O, exceptions and JSON](docs/MODULES.md), private and static members, and explicit parent calls. Use `python3 scripts/aadi-pkg.py --help` for offline package installation.
 
 JSON uses the bundled MIT-licensed [nlohmann/json 3.12.0](include/nlohmann/LICENSE.MIT). Building the compiler requires no dependency downloads.
 
