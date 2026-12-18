@@ -91,5 +91,5 @@ Be able to trace lexical scope, precedence, evaluation order, stack effects, rec
 
 Resume templates to adapt only to work you personally performed
 
-- Validated a C++20 language across 230 native test cases, including independent AST and bytecode execution.
+- Validated a C++20 language across 274 native test cases, including independent AST and bytecode execution.
 - Compared eight workloads using one warm-up and seven measured runs per configuration and reported output-checked medians.

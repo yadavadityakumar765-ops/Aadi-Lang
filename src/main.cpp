@@ -1,7 +1,9 @@
 #include "aadi/code.hpp"
+#include "aadi/modules.hpp"
 #include "aadi/tree.hpp"
 namespace aadi {
 string file, source;
+Modules modules;
 string quote(string s) {
   ostringstream out;
   out << quoted(s);
@@ -36,10 +38,17 @@ void dump(Node &n, bool dot, int &id) {
 }
 void report(Error e) {
   size_t p = min(size_t(e.pos), source.size());
+  size_t base = 0;
+  string origin = file;
+  if (!modules.names.empty()) {
+    auto it = prev(modules.names.upper_bound(p));
+    base = it->first;
+    origin = it->second;
+  }
   auto start = source.substr(0, p).rfind('\n') + 1;
-  cerr << file << ":" << 1 + count(source.begin(), source.begin() + p, '\n')
-       << ":" << p - start + 1 << ": Aadi error: [" << phase << "] " << e.msg
-       << "\n";
+  cerr << origin << ":"
+       << 1 + count(source.begin() + base, source.begin() + p, '\n') << ":"
+       << p - start + 1 << ": Aadi error: [" << phase << "] " << e.msg << "\n";
   for (auto i = frames.rbegin(); i != frames.rend(); ++i)
     cerr << "  in " << *i << "\n";
   frames.clear();
@@ -49,7 +58,7 @@ void report(Error e) {
 }
 void repl() {
   file = "<repl>";
-  cout << "Aadi Programming Language 0.2.0\n";
+  cout << "Aadi Programming Language 0.3.0\n";
   string line, history, pending;
   Tree tree;
   VM vm;
@@ -162,7 +171,7 @@ int cli(int argc, char **argv) {
     return 0;
   }
   if (cmd == "--version") {
-    cout << "Aadi 0.2.0\n";
+    cout << "Aadi 0.3.0\n";
     return 0;
   }
   if (cmd == "help" || cmd == "--help") {
@@ -171,7 +180,7 @@ int cli(int argc, char **argv) {
             "exec | disassemble | benchmark <file> [-o file.aadiBC] "
             "[--engine=ast|vm] [-O0|-O1|-O2] [--trace] [--gc-stats] "
             "[--max-depth N] [--max-steps N] [--max-memory bytes] "
-            "[--json|--dot]\n";
+            "[--data-dir PATH] [--json|--dot]\n";
     return 0;
   }
   require(argc >= 3, "expected file");
@@ -189,7 +198,13 @@ int cli(int argc, char **argv) {
       require(++i < argc, "missing option value");
       return string(argv[i]);
     };
-    if (opt == "--engine=ast")
+    if (opt == "--data-dir") {
+      error_code ec;
+      auto dir = fs::canonical(arg(), ec);
+      require(!ec && fs::is_directory(dir),
+              "expected an existing data directory");
+      vm.heap.files.directory = tree.heap.files.directory = dir;
+    } else if (opt == "--engine=ast")
       ast = true;
     else if (opt == "--engine=vm")
       ast = false;
@@ -225,7 +240,14 @@ int cli(int argc, char **argv) {
       vm.run(p);
   } else {
     source = string(istreambuf_iterator<char>(in), {});
-    auto tokens = lex(source);
+    vector<Token> tokens;
+    try {
+      tokens = modules.load(file, source);
+    } catch (Error &) {
+      source = std::move(modules.text);
+      throw;
+    }
+    source = std::move(modules.text);
     if (cmd == "tokens") {
       for (auto &t : tokens)
         cout << t.p << " " << t.s << " " << labels.at(int(t.kind)) << " "

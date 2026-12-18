@@ -47,3 +47,9 @@ ctest --test-dir build-san --output-on-failure
 Repeat with the CMake commands above. Use the browser and VS Code instructions in their respective README files.
 
 Windows Debug failed during release verification. Reproduced the nested-expression crash with a 1 MiB process stack on Linux. Increased the Windows stack reserve to 16 MiB so the parser can report the existing nesting limit. Kept the regression test intact.
+
+## 0.3.0 development
+
+The v0.2.0 tag and Pages build were published from the release work. All seven CI jobs passed on b2fa8de. The Windows Debug stack reserve fix preserved the nesting stress test.
+
+Implemented leading imports, file operations with explicit directory access, exceptions, JSON, local package installation, private and static members, parent calls, Trace and completions. Native, Release and sanitizer suites each passed 274 cases locally. Verified older v2 bytecode, browser execution and VS Code host integration. See docs/MODULES.md. The next package manager milestone is dependency resolution. The debugger currently provides execution traces without breakpoints.

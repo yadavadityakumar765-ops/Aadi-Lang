@@ -1,0 +1,9 @@
+fn positive(n: int) -> int {
+    if (n <= 0) { throw "expected a positive integer"; }
+    return n;
+}
+try {
+    print(positive(-5));
+} catch (reason) {
+    print(reason);
+}

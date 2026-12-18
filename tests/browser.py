@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     page.get_by_text("Docs",exact=True).click()
     expect(page.locator(".prose h1")).to_have_text("Classes and dictionaries")
     page.get_by_text("Back to editor").click()
-    for engine, example, answer in [('vm','student.aadi','Hello, I am Aditya'),
+    for engine, example, answer in [('vm','parent.aadi','Sam (member) 1'),('ast','json.aadi','Ada 9'),('vm','exceptions.aadi','expected a positive integer'),('vm','student.aadi','Hello, I am Aditya'),
                                     ('ast','inheritance.aadi','Milo says woof'),
                                     ('vm','dictionary.aadi','[Ada, Jo] 12 2'),('vm','fibonacci.aadi','55'),('ast','factorial.aadi','720')]:
         page.get_by_label("Engine").select_option(engine)

@@ -9,6 +9,7 @@ exports.run = async () => {
   for (const [command, source, message] of [
     ["check", "let x:int=true;", "expected int"],
     ["check", "class X {} print(new X().bad);", "unknown field"],
+    ["trace", 'throw "caught by host";', "caught by host"],
     ["run", "print(1/0);", "division by zero"]
   ]) {
     const file = path.join(dir, command + source.length + ".aadi");
@@ -23,5 +24,8 @@ exports.run = async () => {
       await new Promise(resolve => setTimeout(resolve, 100));
     assert.ok(found(), command + " diagnostic missing");
   }
+  const doc=vscode.window.activeTextEditor.document;
+  const results=await vscode.commands.executeCommand("vscode.executeCompletionItemProvider",doc.uri,new vscode.Position(0,0));
+  assert.ok(results.items.some(i=>i.label==="jsonParse"));
   console.log("Aadi host tests passed");
 };

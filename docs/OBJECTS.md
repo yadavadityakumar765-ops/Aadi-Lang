@@ -48,7 +48,7 @@ greet(new Dog("Milo"));
 
 The output is **Milo says woof**. The parameter has type Animal. The receiver is a Dog at runtime, so Aadi chooses the Dog implementation. Overrides must match the inherited parameter and return types. You can extend one class, and cycles are rejected.
 
-A subclass inherits its parent's constructor unless it defines its own. A replacement constructor is responsible for initializing inherited fields. This version has no explicit super calls, private members, static methods or overloads.
+A subclass inherits its parent's constructor unless it defines its own. A replacement constructor is responsible for initializing inherited fields. In 0.3.0 the constructor can call super with explicit arguments. Members may be private or static. Overloading is unsupported.
 
 ## Look up values by key
 

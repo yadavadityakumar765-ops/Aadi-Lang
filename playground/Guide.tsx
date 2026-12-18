@@ -1,13 +1,14 @@
 import {marked} from "marked";
 import {useEffect, useState} from "react";
+import modules from "../docs/MODULES.md?raw";
 import objects from "../docs/OBJECTS.md?raw";
 import language from "../docs/LANGUAGE_SPEC.md?raw";
 import library from "../docs/STANDARD_LIBRARY.md?raw";
 import grammar from "../docs/GRAMMAR.md?raw";
 import errors from "../docs/ERROR_CODES.md?raw";
 
-const pages = {objects, language, library, grammar, errors};
-const titles = {objects:"Classes & dictionaries",language:"Language",library:"Library",grammar:"Grammar",errors:"Diagnostics"};
+const pages = {objects, modules, language, library, grammar, errors};
+const titles = {objects:"Classes & dictionaries",modules:"Modules & I/O",language:"Language",library:"Library",grammar:"Grammar",errors:"Diagnostics"};
 type Topic = keyof typeof pages;
 
 export function Guide(){

@@ -1,15 +1,15 @@
 # Aadi grammar
 
 ```ebnf
-program = {class | function | statement};
-class = "class", id, ["extends",id], "{", {field | function | constructor}, "}";
-field = "let", id, ":", type, ";";
+program = {"import",stringLiteral,";"}, {class | function | statement};
+class = "class", id, ["extends",id], "{", {["private"],["static"],(field | function | constructor)}, "}";
+field = "let", id, ":", type, ["=",expr], ";";
 constructor = "fn", "constructor", "(", [param,{",",param}], ")", ["->","void"], block;
 function = "fn", id, "(", [param,{",",param}], ")", "->", type, block;
 param = id, ":", type;
-type = ("int"|"float"|"bool"|"string"|"void"|id|"dict","<",type,">"), {"[]"};
+type = ("json"|"int"|"float"|"bool"|"string"|"void"|id|"dict","<",type,">"), {"[]"};
 block = "{", {statement}, "}";
-statement = block | "if", condition, statement, ["else",statement]
+statement = "try", block, "catch", "(", id, ")", block | "throw", expr, ";" | block | "if", condition, statement, ["else",statement]
  | "while", condition, statement | "for","(",simple,";",expr,";",expr,")",statement
  | (simple | "return",[expr] | "break" | "continue"),";";
 condition = "(",expr,")";

@@ -29,5 +29,8 @@
   "library": "AADI",
   "student": "Hello, I am Aditya",
   "inheritance": "Milo says woof",
-  "dictionary": "[Ada, Jo] 12 2"
+  "dictionary": "[Ada, Jo] 12 2",
+  "parent": "Sam (member) 1",
+  "exceptions": "expected a positive integer",
+  "json": "Ada 9"
 }

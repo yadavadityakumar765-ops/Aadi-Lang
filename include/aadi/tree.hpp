@@ -32,6 +32,24 @@ struct Tree : Runtime {
     auto &o = n.op;
     auto s = n.s;
     auto e = [&](int i) { return eval(a.at(i), f); };
+    if (o == "throw") {
+      auto message = get<string>(e(0));
+      pos = n.p;
+      throw Raised(message);
+    }
+    if (o == "try") {
+      int savedDepth = depth;
+      size_t savedFrames = frames.size();
+      try {
+        e(0);
+      } catch (const Raised &error) {
+        depth = savedDepth;
+        frames.resize(savedFrames);
+        define(f, s, error.msg);
+        e(1);
+      }
+      return {};
+    }
     if (o == "lit")
       return literal(s);
     if (o == "get")

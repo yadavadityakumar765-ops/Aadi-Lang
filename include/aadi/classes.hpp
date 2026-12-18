@@ -12,6 +12,7 @@ struct Classes {
   struct Layout {
     string base;
     vector<Node> fields;
+    map<string, Node> statics;
     map<string, Node> methods;
     map<string, string> owners;
   };
@@ -23,8 +24,8 @@ struct Classes {
       t.resize(t.size() - 2);
     if (dictionary(t))
       return valid(mapped(t));
-    return t == "int" || t == "float" || t == "string" || t == "bool" ||
-           declarations.contains(t);
+    return t == "json" || t == "int" || t == "float" || t == "string" ||
+           t == "bool" || declarations.contains(t);
   }
   bool accepts(const string &expected, string actual) {
     while (actual != expected && layouts.contains(actual))
@@ -54,17 +55,26 @@ struct Classes {
       for (auto &field : layout.fields)
         if (field.s == m.s)
           fail("field already defined: " + m.s);
+      if (layout.statics.contains(m.s))
+        fail("duplicate static field " + m.s);
       if (m.op == "field") {
         if (!valid(m.type) || layout.methods.contains(m.s) ||
             m.s == "constructor")
           fail("invalid field " + m.s);
-        layout.fields.push_back(m);
+        if (m.shared)
+          layout.statics[m.s] = m;
+        else
+          layout.fields.push_back(m);
       } else {
         if (m.s == "constructor") {
+          if (m.hidden || m.shared)
+            fail("constructor cannot be private or static");
           if (m.type != "void")
             fail("constructor must return void");
         } else if (layout.methods.contains(m.s)) {
           auto &old = layout.methods.at(m.s);
+          if (old.hidden || m.hidden || m.shared != old.shared)
+            fail("incompatible member visibility or dispatch");
           if (m.type != old.type || m.a.size() != old.a.size())
             fail("incompatible override " + m.s);
           for (size_t i = 0; i + 1 < m.a.size(); ++i)
@@ -106,6 +116,11 @@ struct Classes {
       }
       Node body("block", "", {Node("const", "$instance", {init})});
       for (auto [method, fn] : l.methods) {
+        if (fn.shared) {
+          fn.s = "#" + name + "." + method;
+          generated.push_back(std::move(fn));
+          continue;
+        }
         fn.s = "@" + name + "." + method;
         if (method == "constructor") {
           Node call("call", fn.s, {Node("get", "$instance")});
@@ -127,8 +142,16 @@ struct Classes {
     }
     // Keep script positions stable for incremental REPL evaluation.
     for (auto &n : root.a)
-      if (n.op == "class")
-        n = Node("block");
+      if (n.op == "class") {
+        Node globals("statics");
+        for (auto &field : n.a)
+          if (field.op == "field" && field.shared) {
+            field.op = "let";
+            field.s = "#" + n.s + "." + field.s;
+            globals.a.push_back(std::move(field));
+          }
+        n = std::move(globals);
+      }
     for (auto &fn : generated)
       root.a.push_back(std::move(fn));
   }

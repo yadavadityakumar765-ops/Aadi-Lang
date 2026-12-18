@@ -1,4 +1,6 @@
 # Aadi Language Support
+## 0.3.0
+Added lexical completion, VM tracing, imported-file diagnostics and new language keywords.
 ## 0.2.0
 Added class and dictionary snippets, object-oriented keywords, and workspace trust protection for compiler commands.
 ## 0.1.0

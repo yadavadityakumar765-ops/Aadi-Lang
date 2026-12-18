@@ -1,0 +1,17 @@
+class Account {
+    private let owner: string;
+    private static let total: int = 0;
+    fn constructor(name: string) {
+        this.owner = name;
+        Account.total++;
+    }
+    fn label() -> string { return this.owner; }
+    static fn count() -> int { return Account.total; }
+}
+
+class Member extends Account {
+    fn constructor(name: string) { super(name); }
+    fn label() -> string { return super.label() + " (member)"; }
+}
+let account: Account = new Member("Sam");
+print(account.label(), Account.count());

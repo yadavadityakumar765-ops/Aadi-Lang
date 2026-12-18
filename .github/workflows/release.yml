@@ -26,16 +26,16 @@ jobs:
       - run: ctest --test-dir build -C Release --output-on-failure
       - run: mkdir assets
       - if: runner.os == 'Windows'
-        run: Compress-Archive -Path build/Release/aadi.exe,LICENSE,README.md -DestinationPath assets/aadi-Windows-X64.zip
+        run: Compress-Archive -Path build/Release/aadi.exe,LICENSE,include/nlohmann/LICENSE.MIT,README.md -DestinationPath assets/aadi-Windows-X64.zip
       - if: runner.os != 'Windows'
-        run: tar czf assets/aadi-${{ runner.os }}-${{ runner.arch }}.tar.gz LICENSE README.md -C build aadi
+        run: tar czf assets/aadi-${{ runner.os }}-${{ runner.arch }}.tar.gz LICENSE include/nlohmann/LICENSE.MIT README.md -C build aadi
       - if: runner.os == 'Linux'
         uses: actions/setup-node@v4
         with:
           node-version: 24
       - if: runner.os == 'Linux'
         working-directory: vscode-extension
-        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-language-support-0.2.0.vsix
+        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-language-support-0.3.0.vsix
       - uses: actions/upload-artifact@v4
         with:
           name: aadi-${{ runner.os }}

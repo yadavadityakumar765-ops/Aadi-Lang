@@ -1,4 +1,4 @@
-# Aadi Programming Language 0.2.0
+# Aadi Programming Language 0.3.0 development
 
 Every great program has a beginning.
 
@@ -11,39 +11,39 @@ Aadi-Lang implements classes, single inheritance, dynamic dispatch, typed dictio
 | Check | Result |
 |---|---|
 | Fresh Release build, GCC 14.2, CMake 4.5.1 on Linux x86-64 | Passed |
-| Native suite, Release | 230 passed, 0 failed |
-| Native suite, default build | Same 230 passed, 0 failed |
-| Debug with AddressSanitizer and UndefinedBehaviorSanitizer | Same 230 passed, 0 failed, no sanitizer findings |
+| Native suite, Release | 274 passed, 0 failed |
+| Native suite, default build | Same 274 passed, 0 failed |
+| Debug with AddressSanitizer and UndefinedBehaviorSanitizer | Same 274 passed, 0 failed, no sanitizer findings |
 | Aadi Playground, Emscripten 3.1.69 and Node 24 | WebAssembly, TypeScript and Vite builds passed |
-| Headless Chromium | 1 smoke test passed, 0 failed. Two execution engines, tokens, AST and disassembly checked |
-| Aadi Language Support | JSON and JavaScript checks passed. VSIX packaged. Run and Check passed in VS Code 1.108.0 on Linux |
+| Headless Chromium | 1 smoke test passed, 0 failed. Modules, JSON and exceptions are covered by native tests. Two execution engines, tokens, AST and disassembly checked |
+| Aadi Language Support | JSON and JavaScript checks passed. VSIX packaged. Run, Check, Trace and completions passed in VS Code 1.108.0 on Linux |
 | clang-format 23.1.8 | Passed |
 
-CTest registers one Python driver. Its 230 distinct cases include 31 complete examples. Backend and build repetitions do not increase the count. The browser test is separate. The GC workload reported 8 collections, 500 reclaimed arrays and one live array after final collection.
+CTest registers one Python driver. Its 274 distinct cases include 34 complete examples. Backend and build repetitions do not increase the count. The browser test is separate. The GC workload reported 8 collections, 500 reclaimed arrays and one live array after final collection.
 
 ## Performance
 
-Intel Xeon Platinum 8573C, GCC 14.2 Release, eight workloads, three configurations, one warm-up and seven measurements per configuration. Fibonacci(10) median execution was 2.105 ms in the interpreter, 0.173 ms on VM -O0 and 0.178 ms on VM -O2. Variation exceeds the difference between VM levels. [Full results](benchmarks/REPORT.md) include bytecode size, GC counts, compilation wall time and execution variability. Peak resident memory and dynamic instruction totals were not measured.
+AMD EPYC 9V74, GCC 14.2 Release, eight workloads, three configurations, one warm-up and seven measurements per configuration. Fibonacci(10) median execution was 1.841 ms in the interpreter, 0.159 ms on VM -O0 and 0.158 ms on VM -O2. Variation exceeds the difference between VM levels. [Full results](benchmarks/REPORT.md) include bytecode size, GC counts, compilation wall time and execution variability. Peak resident memory and dynamic instruction totals were not measured.
 
 ## Reproduction and demo
 
-From the project root use the [build guide](README.md#build). This cloud session has a prebuilt executable at `build-v2release/aadi`. CMake and clang-format were staged temporarily under /tmp/aaditools. Emscripten was extracted locally from Debian packages. These temporary tools are excluded from the source archive.
+From the project root use the [build guide](README.md#build). This cloud session has a prebuilt executable at `build-3release/aadi`. CMake and clang-format were staged temporarily under /tmp/aaditools. Emscripten was extracted locally from Debian packages. These temporary tools are excluded from the source archive.
 
 ```sh
-cmake -S . -B build-v2release -DCMAKE_BUILD_TYPE=Release
-cmake --build build-v2release
-ctest --test-dir build-v2release --output-on-failure
-build-v2release/aadi repl
-build-v2release/aadi run examples/factorial.aadi --engine=ast
-build-v2release/aadi compile examples/factorial.aadi -o build-v2release/demo.aadiBC
-build-v2release/aadi disassemble build-v2release/demo.aadiBC
-build-v2release/aadi exec build-v2release/demo.aadiBC
-python3 benchmarks/run.py build-v2release/aadi
+cmake -S . -B build-3release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-3release
+ctest --test-dir build-3release --output-on-failure
+build-3release/aadi repl
+build-3release/aadi run examples/factorial.aadi --engine=ast
+build-3release/aadi compile examples/factorial.aadi -o build-3release/demo.aadiBC
+build-3release/aadi disassemble build-3release/demo.aadiBC
+build-3release/aadi exec build-3release/demo.aadiBC
+python3 benchmarks/run.py build-3release/aadi
 ```
 
-For an interview, compare the two factorial outputs (720), explain the recursive CALL instructions and finish with `build-v2release/aadi run examples/gc.aadi --gc-stats`. See the [50-question walkthrough](docs/INTERVIEW_PREPARATION.md).
+For an interview, compare the two factorial outputs (720), explain the recursive CALL instructions and finish with `build-3release/aadi run examples/gc.aadi --gc-stats`. See the [50-question walkthrough](docs/INTERVIEW_PREPARATION.md).
 
-For the browser run `npm ci && npm run wasm && npm run build && npm run dev` in playground with Emscripten active. See [worker details](playground/README.md). For the extension, follow [host instructions](vscode-extension/README.md) or install the local VSIX from build-v2. Regenerate the source ZIP with `python3 scripts/package.py` from a clean checkout.
+For the browser run `npm ci && npm run wasm && npm run build && npm run dev` in playground with Emscripten active. See [worker details](playground/README.md). For the extension, follow [host instructions](vscode-extension/README.md) or install the local VSIX from build-v3. Regenerate the source ZIP with `python3 scripts/package.py` from a clean checkout.
 
 ## Limits and remaining work
 

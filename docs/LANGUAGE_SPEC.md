@@ -1,4 +1,4 @@
-# Aadi 0.2.0 language specification
+# Aadi 0.3.0 language specification
 
 Aadi uses static types, lexical scopes and mandatory initialization. A file is a script with optional named functions. Top-level statements run once in order. If defined, `fn main() -> void` runs once after the script. Calling main explicitly is an error.
 
@@ -37,15 +37,15 @@ Blocks introduce bindings that hide outer declarations. Repeating a name in one 
 Use // to end a line or /* and */ for a non-nesting block comment. String escapes support newline, tab, carriage return, double quote and backslash. Statements end in semicolons except blocks and control structures. See [the grammar](GRAMMAR.md) for binding rules.
 
 ```ebnf
-program = {class | function | statement};
-class = "class", id, ["extends",id], "{", {field | function | constructor}, "}";
-field = "let", id, ":", type, ";";
+program = {"import",stringLiteral,";"}, {class | function | statement};
+class = "class", id, ["extends",id], "{", {["private"],["static"],(field | function | constructor)}, "}";
+field = "let", id, ":", type, ["=",expr], ";";
 constructor = "fn", "constructor", "(", [param,{",",param}], ")", ["->","void"], block;
 function = "fn", id, "(", [param,{",",param}], ")", "->", type, block;
 param = id, ":", type;
-type = ("int"|"float"|"bool"|"string"|"void"|id|"dict","<",type,">"), {"[]"};
+type = ("json"|"int"|"float"|"bool"|"string"|"void"|id|"dict","<",type,">"), {"[]"};
 block = "{", {statement}, "}";
-statement = block | "if", condition, statement, ["else",statement]
+statement = "try", block, "catch", "(", id, ")", block | "throw", expr, ";" | block | "if", condition, statement, ["else",statement]
  | "while", condition, statement | "for","(",simple,";",expr,";",expr,")",statement
  | (simple | "return",[expr] | "break" | "continue"),";";
 condition = "(",expr,")";

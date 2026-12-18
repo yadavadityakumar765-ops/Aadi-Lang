@@ -1,0 +1,3 @@
+let message = jsonParse("{\"name\":\"Ada\",\"scores\":[9,7]}");
+let scores = jsonGet(message, "scores");
+print(jsonText(jsonGet(message, "name")), jsonNumber(jsonGet(scores, 0)));

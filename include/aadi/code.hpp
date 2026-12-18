@@ -19,12 +19,14 @@ enum Op {
   And,
   Or,
   Return,
-  Nil
+  Nil,
+  Protect,
+  Raise
 };
 const vector<string> names = {
-    "LIT",        "LOAD",  "DEFINE", "SET",  "STORE_INDEX", "INDEX",
-    "PEEK_INDEX", "UNARY", "BINARY", "CALL", "ARRAY",       "POP",
-    "JUMP",       "FALSE", "AND",    "OR",   "RETURN",      "NIL"};
+    "LIT",   "LOAD",   "DEFINE", "SET",   "STORE_INDEX", "INDEX", "PEEK_INDEX",
+    "UNARY", "BINARY", "CALL",   "ARRAY", "POP",         "JUMP",  "FALSE",
+    "AND",   "OR",     "RETURN", "NIL",   "TRY",         "THROW"};
 struct Ins {
   int op, arg, p;
   string s;
@@ -50,6 +52,20 @@ struct Compiler {
     };
     if (o == "fn")
       return;
+    if (o == "throw") {
+      emit(a[0]);
+      put(Raise);
+      return;
+    }
+    if (o == "try") {
+      int handler = put(Protect, s);
+      emit(a[0]);
+      int end = put(Jump);
+      patch(handler);
+      emit(a[1]);
+      patch(end);
+      return;
+    }
     if (o == "lit")
       put(Lit, s);
     else if (o == "get") {
@@ -206,7 +222,7 @@ void save(ostream &out, const Program &p) {
     out << s;
   };
   out << "AADI";
-  word(2);
+  word(3);
   map<string, int> pool;
   for (auto &[_, c] : p)
     for (auto &x : c.ops)
@@ -300,6 +316,14 @@ void verify(const Program &program) {
           require(program.at(x.s).params.size() == size_t(take),
                   "bad call arity");
         break;
+      case Raise:
+        require(h == 1, "invalid throw");
+        continue;
+      case Protect:
+        require(x.arg > pc && !x.s.empty(), "invalid handler");
+        visit(x.arg, h);
+        give = 0;
+        break;
       case Jump:
         visit(x.arg, h);
         continue;
@@ -346,9 +370,10 @@ Program load(istream &in) {
     require(bool(in), "truncated string");
     return s;
   };
-  require(byte() == 65 && byte() == 65 && byte() == 68 && byte() == 73 &&
-              word() == 2,
+  require(byte() == 65 && byte() == 65 && byte() == 68 && byte() == 73,
           "bad Aadi bytecode");
+  int version = word();
+  require(version == 2 || version == 3, "unsupported bytecode version");
   vector<string> pool;
   for (int i = word(); i; i--)
     pool.push_back(read());
@@ -362,7 +387,8 @@ Program load(istream &in) {
     int count = word();
     for (int i = 0; i < count; i++) {
       int op = byte(), arg = word(), line = word();
-      require(op <= Nil && (!(op >= Jump && op <= Or) || arg <= count),
+      require(op <= (version == 2 ? Nil : Raise) &&
+                  (!(op >= Jump && op <= Or) || arg <= count),
               "bad instruction");
       auto text = op == Lit ? pool.at(word()) : read();
       c.ops.push_back({op, arg, line, text});
@@ -382,6 +408,14 @@ struct VM : Runtime {
     Frame f;
     for (size_t i = 0; i < args.size(); i++)
       f[c.params[i]] = args[i];
+    // A protected region ends at its catch target. A branch out of that
+    // region (including break/continue) discards the handler automatically.
+    struct Handler {
+      size_t start, end, height, frameCount;
+      int depth;
+      string key;
+    };
+    vector<Handler> handlers;
     List stack;
     auto pop = [&]() {
       require(!stack.empty(), "stack underflow");
@@ -390,90 +424,111 @@ struct VM : Runtime {
       return x;
     };
     for (size_t pc = 0; pc < c.ops.size();) {
+      while (!handlers.empty() &&
+             (pc < handlers.back().start || pc >= handlers.back().end))
+        handlers.pop_back();
       auto &[op, k, line, s] = c.ops[pc++];
       tick(line);
       if (trace)
         cerr << name << " " << pc - 1 << " " << names[op]
              << " stack=" << stack.size() << "\n";
-      switch (op) {
-      case Lit:
-        stack.push_back(literal(s));
-        break;
-      case Nil:
-        stack.emplace_back();
-        break;
-      case Load:
-        stack.push_back(slot(f, s));
-        break;
-      case Define:
-        define(f, s, pop());
-        break;
-      case Pop:
-        pop();
-        break;
-      case Set:
-      case ArraySet: {
-        auto y = pop(), old = pop();
-        auto sign = s.substr(0, s.find(':'));
-        auto r = sign == "=" ? y : binary(sign.substr(0, 1), old, y);
-        if (op == Set)
-          slot(f, s.substr(sign.size() + 1)) = r;
-        else {
-          auto idx = pop();
-          auto a = get<Array>(pop());
-          target(heap, a, idx) = r;
+      try {
+        switch (op) {
+        case Protect:
+          handlers.push_back(
+              {pc, size_t(k), stack.size(), frames.size(), depth, s});
+          break;
+        case Raise:
+          throw Raised(get<string>(pop()));
+        case Lit:
+          stack.push_back(literal(s));
+          break;
+        case Nil:
+          stack.emplace_back();
+          break;
+        case Load:
+          stack.push_back(slot(f, s));
+          break;
+        case Define:
+          define(f, s, pop());
+          break;
+        case Pop:
+          pop();
+          break;
+        case Set:
+        case ArraySet: {
+          auto y = pop(), old = pop();
+          auto sign = s.substr(0, s.find(':'));
+          auto r = sign == "=" ? y : binary(sign.substr(0, 1), old, y);
+          if (op == Set)
+            slot(f, s.substr(sign.size() + 1)) = r;
+          else {
+            auto idx = pop();
+            auto a = get<Array>(pop());
+            target(heap, a, idx) = r;
+          }
+          stack.push_back(sign == "++" || sign == "--" ? old : r);
+          break;
         }
-        stack.push_back(sign == "++" || sign == "--" ? old : r);
-        break;
-      }
-      case Index:
-      case PeekIndex: {
-        auto i = pop(), a = pop();
-        if (op == PeekIndex) {
-          stack.push_back(a);
-          stack.push_back(i);
+        case Index:
+        case PeekIndex: {
+          auto i = pop(), a = pop();
+          if (op == PeekIndex) {
+            stack.push_back(a);
+            stack.push_back(i);
+          }
+          stack.push_back(at(a, i, op == PeekIndex && s == "="));
+          break;
         }
-        stack.push_back(at(a, i, op == PeekIndex && s == "="));
-        break;
-      }
-      case Unary:
-        stack.push_back(unary(s, pop()));
-        break;
-      case Binary: {
-        auto y = pop();
-        stack.push_back(binary(s, pop(), y));
-        break;
-      }
-      case Jump:
-        pc = k;
-        break;
-      case False:
-        if (!truth(pop()))
+        case Unary:
+          stack.push_back(unary(s, pop()));
+          break;
+        case Binary: {
+          auto y = pop();
+          stack.push_back(binary(s, pop(), y));
+          break;
+        }
+        case Jump:
           pc = k;
-        break;
-      case And:
-      case Or: {
-        bool b = truth(pop());
-        if (b == (op == Or)) {
-          pc = k;
-          stack.emplace_back(b);
+          break;
+        case False:
+          if (!truth(pop()))
+            pc = k;
+          break;
+        case And:
+        case Or: {
+          bool b = truth(pop());
+          if (b == (op == Or)) {
+            pc = k;
+            stack.emplace_back(b);
+          }
+          break;
         }
-        break;
-      }
-      case Call:
-      case Make: {
-        require(size_t(k) <= stack.size(), "missing operands");
-        List a(stack.end() - k, stack.end());
-        stack.resize(stack.size() - k);
-        auto callee = op == Call ? dispatch(s, a) : s;
-        stack.push_back(op == Make           ? heap.alloc(std::move(a))
-                        : p.contains(callee) ? run(p, callee, std::move(a))
-                                             : native(heap, s, std::move(a)));
-        break;
-      }
-      case Return:
-        depth--;
-        return pop();
+        case Call:
+        case Make: {
+          require(size_t(k) <= stack.size(), "missing operands");
+          List a(stack.end() - k, stack.end());
+          stack.resize(stack.size() - k);
+          auto callee = op == Call ? dispatch(s, a) : s;
+          stack.push_back(op == Make           ? heap.alloc(std::move(a))
+                          : p.contains(callee) ? run(p, callee, std::move(a))
+                                               : native(heap, s, std::move(a)));
+          break;
+        }
+        case Return:
+          depth--;
+          return pop();
+        }
+      } catch (const Raised &error) {
+        if (handlers.empty())
+          throw;
+        auto h = handlers.back();
+        handlers.pop_back();
+        frames.resize(h.frameCount);
+        depth = h.depth;
+        stack.resize(h.height);
+        define(f, h.key, error.msg);
+        pc = h.end;
       }
     }
     depth--;

@@ -1,12 +1,16 @@
 #pragma once
 #include "check.hpp"
+#include "files.hpp"
+#include <nlohmann/json.hpp>
 namespace aadi {
 using I = int64_t;
 struct Value;
 using List = vector<Value>;
 struct Storage;
 using Array = shared_ptr<Storage>;
-struct Value : variant<monostate, I, double, bool, string, Array> {
+using Json = nlohmann::json;
+using JsonPtr = shared_ptr<const Json>;
+struct Value : variant<monostate, I, double, bool, string, Array, JsonPtr> {
   using variant::variant;
 };
 struct Storage : List {
@@ -15,6 +19,8 @@ struct Storage : List {
   explicit Storage(List values) : List(std::move(values)) {}
 };
 string dispatch(const string &name, const List &args) {
+  if (name.starts_with("!"))
+    return "@" + name.substr(1);
   if (!name.starts_with("@"))
     return name;
   auto obj = get<Array>(args.at(0));
@@ -39,6 +45,8 @@ string str(const Value &v, int depth = 0) {
     return truth(v) ? "true" : "false";
   case 4:
     return get<string>(v);
+  case 6:
+    return get<JsonPtr>(v)->dump();
   case 5: {
     auto obj = get<Array>(v);
     if (obj->tag == "$dict") {
@@ -67,6 +75,7 @@ string str(const Value &v, int depth = 0) {
   }
 }
 struct Heap {
+  Files files;
   // At runtime teardown the registry may still own self-referential objects.
   void release() {
     for (auto &obj : objects)
@@ -164,6 +173,8 @@ Value literal(string s) {
 }
 Value binary(string s, const Value &a, const Value &b) {
   require(a.index() == b.index());
+  if (a.index() == 6 && (s == "==" || s == "!="))
+    return (*get<JsonPtr>(a) == *get<JsonPtr>(b)) == (s == "==");
   if (s == "==")
     return a == b;
   if (s == "!=")
@@ -261,7 +272,95 @@ Value at(Value x, Value i, bool writing = false) {
   require(writing || result.index() != 0, "uninitialized field");
   return result;
 }
+Json encodeJson(const Value &v, size_t &remaining, int depth = 0) {
+  if (depth > 64 || !remaining--)
+    throw Raised("JSON nesting or size limit");
+  switch (v.index()) {
+  case 1:
+    return integer(v);
+  case 2:
+    if (!isfinite(number(v)))
+      throw Raised("nonfinite JSON number");
+    return number(v);
+  case 3:
+    return truth(v);
+  case 4:
+    return get<string>(v);
+  case 6:
+    return *get<JsonPtr>(v);
+  case 5: {
+    auto obj = get<Array>(v);
+    if (obj->tag == "$dict") {
+      auto data = Json::object();
+      for (auto &[key, i] : obj->keys)
+        data[key] = encodeJson(obj->at(i), remaining, depth + 1);
+      return data;
+    }
+    if (!obj->tag.empty())
+      throw Raised("convert class instances to dictionaries first");
+    auto data = Json::array();
+    for (auto &x : *obj)
+      data.push_back(encodeJson(x, remaining, depth + 1));
+    return data;
+  }
+  default:
+    throw Raised("invalid JSON value");
+  }
+}
+Value jsonNative(const string &f, const List &a) {
+  try {
+    if (f == "jsonParse") {
+      const auto &text = get<string>(a.at(0));
+      if (text.size() > 8 * 1024 * 1024)
+        throw Raised("JSON size limit");
+      return JsonPtr(make_shared<Json>(
+          Json::parse(text, [](int depth, Json::parse_event_t, Json &) {
+            if (depth > 64)
+              throw Raised("JSON nesting limit");
+            return true;
+          })));
+    }
+    if (f == "jsonStringify") {
+      size_t remaining = 1000000;
+      return encodeJson(a.at(0), remaining).dump();
+    }
+    auto owner = get<JsonPtr>(a.at(0));
+    const auto &j = *owner;
+    if (f == "jsonGet") {
+      auto &key = a.at(1);
+      const auto &child = key.index() == 1 ? j.at(size_t(integer(key)))
+                                           : j.at(get<string>(key));
+      return JsonPtr(owner, &child);
+    }
+    if (f == "jsonText")
+      return j.get<string>();
+    if (f == "jsonNumber")
+      return j.get<double>();
+    if (f == "jsonBool")
+      return j.get<bool>();
+    if (f == "jsonSize" && (j.is_array() || j.is_object()))
+      return I(j.size());
+    if (f == "jsonKind")
+      return string(j.type_name());
+    throw Raised("invalid JSON operation");
+  } catch (const Json::exception &) {
+    throw Raised("invalid JSON, key or value type");
+  }
+}
 Value native(Heap &h, string f, List a) {
+  if (f.starts_with("json"))
+    return jsonNative(f, a);
+  if (f == "readFile")
+    return h.files.read(get<string>(a.at(0)));
+  if (f == "fileExists") {
+    error_code ec;
+    return fs::exists(h.files.resolve(get<string>(a.at(0))), ec);
+  }
+  if (f == "writeFile" || f == "appendFile") {
+    h.files.write(get<string>(a.at(0)), get<string>(a.at(1)),
+                  f == "appendFile");
+    return {};
+  }
   if (f == "$empty")
     return {};
   if (f.starts_with("$object.")) {

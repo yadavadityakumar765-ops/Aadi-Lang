@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 development
+
+Added relative imports, scoped file access, throw and catch, JSON values, parent calls, private and static members, offline package installation, editor completion and tracing. New bytecode uses format v3. The loader still accepts v2.
+
 ## 0.2.0
 
 - Added classes, public fields, constructors, method calls and single inheritance with dynamic dispatch.

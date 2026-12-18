@@ -134,7 +134,9 @@ vector<Token> lex(string s) {
     if (text == "true" || text == "false")
       k = Kind::Boolean;
     else if (alpha(c))
-      k = string(" class extends new this let const fn if else return for "
+      k = string(" import try catch throw super private static class extends "
+                 "new this let const fn "
+                 "if else return for "
                  "while break continue int "
                  "float bool void string ")
                       .find(" " + text + " ") == string::npos
@@ -155,7 +157,8 @@ struct Node {
   string op, s;
   vector<Node> a;
   int p;
-  string type;
+  string type, owner;
+  bool hidden = false, shared = false;
   Node(string op = "", string s = "", vector<Node> a = {})
       : op(op), s(s), a(std::move(a)), p(pos) {}
 };
@@ -324,7 +327,21 @@ struct Parser {
     Guard g(depth);
     auto s = peek();
     Node n(s);
-    if (eat("{")) {
+    if (eat("try")) {
+      if (peek() != "{")
+        fail("expected try block");
+      n.a.push_back(stmt());
+      need("catch");
+      need("(");
+      n.s = id();
+      need(")");
+      if (peek() != "{")
+        fail("expected catch block");
+      n.a.push_back(stmt());
+    } else if (eat("throw")) {
+      n.a.push_back(expr());
+      need(";");
+    } else if (eat("{")) {
       n.op = "block";
       while (!eat("}"))
         n.a.push_back(stmt());
@@ -389,16 +406,25 @@ struct Parser {
             c.type = id();
           need("{");
           while (!eat("}")) {
+            bool hidden = eat("private"), shared = eat("static");
             if (eat("let")) {
               Node field("field", id());
               need(":");
               field.type = type();
+              if (shared) {
+                need("=");
+                field.a.push_back(expr());
+              }
               need(";");
               c.a.push_back(std::move(field));
             } else {
               need("fn");
               c.a.push_back(function(true));
             }
+            auto &member = c.a.back();
+            member.hidden = hidden;
+            member.shared = shared;
+            member.owner = c.s;
           }
           root.a.push_back(std::move(c));
         } else if (eat("fn"))

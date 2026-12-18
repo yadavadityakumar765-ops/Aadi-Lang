@@ -12,6 +12,41 @@ void require(bool b, string s = "type mismatch") {
     fail(s);
 }
 string nativeType(string f, vector<string> a) {
+  if (f == "jsonParse") {
+    require(a == vector<string>{"string"});
+    return "json";
+  }
+  if (f == "jsonStringify") {
+    require(a.size() == 1);
+    return "string";
+  }
+  if (f == "jsonGet") {
+    require(a.size() == 2 && a[0] == "json" &&
+            (a[1] == "string" || a[1] == "int"));
+    return "json";
+  }
+  if (f == "jsonText" || f == "jsonKind" || f == "jsonNumber" ||
+      f == "jsonBool" || f == "jsonSize") {
+    require(a == vector<string>{"json"});
+    if (f == "jsonNumber")
+      return "float";
+    if (f == "jsonBool")
+      return "bool";
+    if (f == "jsonSize")
+      return "int";
+    return "string";
+  }
+  if (!a.empty() && a[0] == "json")
+    require(f == "print" || f == "println" || f == "toString",
+            "unsupported JSON operation");
+  if (f == "readFile" || f == "fileExists") {
+    require(a == vector<string>{"string"});
+    return f == "readFile" ? "string" : "bool";
+  }
+  if (f == "writeFile" || f == "appendFile") {
+    require(a == vector<string>{"string", "string"});
+    return "void";
+  }
   size_t k = a.size();
   string x = k ? a[0] : "void";
   if (f == "print" || f == "println")
@@ -78,6 +113,8 @@ struct Check : Classes {
   int serial = 0, loops = 0;
   string ret;
   bool inMethod = false;
+  string owner;
+  bool constructor = false;
   Node &lookup(string s) {
     for (auto it = scopes.rbegin(); it != scopes.rend(); ++it)
       if (it->count(s))
@@ -95,6 +132,10 @@ struct Check : Classes {
     scopes.pop_back();
   }
   bool returns(Node &n) {
+    if (n.op == "throw")
+      return true;
+    if (n.op == "try")
+      return returns(n.a[0]) && returns(n.a[1]);
     if (n.op == "return")
       return true;
     if (n.op == "block") {
@@ -109,6 +150,31 @@ struct Check : Classes {
     pos = n.p;
     auto &a = n.a;
     auto o = n.op, s = n.s;
+    if (o == "throw") {
+      require(check(a[0]) == "string", "throw expects a string");
+      return "void";
+    }
+    if (o == "try") {
+      check(a[0]);
+      scopes.emplace_back();
+      n.type = "string";
+      bind(n);
+      check(a[1]);
+      scopes.pop_back();
+      return "void";
+    }
+    if (o == "statics") {
+      for (auto &field : a)
+        check(field);
+      n.op = "block";
+      return "void";
+    }
+    if (o == "call" && s == "super" && inMethod) {
+      require(constructor, "super() requires a constructor");
+      n.op = o = "method";
+      n.s = s = "constructor";
+      a.insert(a.begin(), Node("get", "super"));
+    }
     if (o == "allocate") {
       n.op = "call";
       n.s = "$object." + s;
@@ -129,12 +195,35 @@ struct Check : Classes {
       return "dict<" + t + ">";
     }
     if (o == "field" || o == "method") {
-      auto receiver = check(a[0]);
+      bool parent = a[0].op == "get" && a[0].s == "super" && inMethod;
+      bool staticAccess =
+          a[0].op == "get" && layouts.contains(a[0].s) &&
+          none_of(scopes.begin(), scopes.end(),
+                  [&](auto &scope) { return scope.contains(a[0].s); });
+      string receiver;
+      if (parent) {
+        receiver = layouts.at(owner).base;
+        require(!receiver.empty(), "no parent class");
+        a[0].s = "this";
+        check(a[0]);
+      } else
+        receiver = staticAccess ? a[0].s : check(a[0]);
       require(layouts.contains(receiver), "expected an object");
       auto &l = layouts.at(receiver);
+      if (o == "field" && staticAccess) {
+        require(l.statics.contains(s), "unknown static field " + s);
+        auto &field = l.statics.at(s);
+        require(!field.hidden || owner == field.owner, "private field " + s);
+        n.op = "get";
+        n.s = "#" + field.owner + "." + s;
+        a.clear();
+        return check(n);
+      }
       if (o == "field") {
         for (size_t i = 0; i < l.fields.size(); ++i)
           if (l.fields[i].s == s) {
+            require(!l.fields[i].hidden || owner == l.fields[i].owner,
+                    "private field " + s);
             n.op = "index";
             n.s = "";
             n.type = receiver;
@@ -143,16 +232,23 @@ struct Check : Classes {
           }
         fail("unknown field " + s);
       }
-      require(l.methods.contains(s) && s != "constructor",
+      require(l.methods.contains(s) &&
+                  (s != "constructor" || (parent && constructor)),
               "unknown method " + s);
       auto &method = l.methods.at(s);
+      require(!method.hidden || owner == method.owner, "private method " + s);
+      require(staticAccess == method.shared,
+              "static method requires class access and instance method "
+              "requires object access");
       require(a.size() == method.a.size(), "method argument count");
       for (size_t i = 1; i < a.size(); ++i)
         require(
             accepts(method.a[i - 1].type, check(a[i], method.a[i - 1].type)),
             "method argument type");
       n.op = "call";
-      n.s = "@" + receiver + "." + s;
+      if (staticAccess)
+        a.erase(a.begin());
+      n.s = (staticAccess ? "#" : parent ? "!" : "@") + receiver + "." + s;
       return method.type;
     }
     if (o == "lit") {
@@ -255,11 +351,12 @@ struct Check : Classes {
         }
         if (!types.empty() &&
             (dictionary(types[0]) || layouts.contains(types[0])))
-          require(s == "print" || s == "println" || s == "toString",
+          require(s == "jsonStringify" || s == "print" || s == "println" ||
+                      s == "toString",
                   "unsupported operation " + s);
         if (s == "sort" && types.size() == 1 && types[0].ends_with("[]")) {
           auto t = element(types[0]);
-          require(!layouts.contains(t) && !dictionary(t),
+          require(t != "json" && !layouts.contains(t) && !dictionary(t),
                   "cannot sort reference values");
         }
         return nativeType(s, types);
@@ -338,6 +435,8 @@ struct Check : Classes {
       pos = f->p;
       ret = f->type;
       inMethod = name.starts_with("@");
+      owner = f->owner;
+      constructor = inMethod && name.ends_with(".constructor");
       require(ret == "void" || valid(ret), "unknown return type " + ret);
       if (name == "main")
         require(ret == "void" && f->a.size() == 1, "expected main() -> void");

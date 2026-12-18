@@ -159,7 +159,7 @@ assert "BINARY" not in run("disassemble",src,"-O2").stdout
 assert "BINARY" in run("run",src,"--trace").stderr
 assert "reclaimed=500" in run("run",examples/'gc.aadi','--gc-stats').stderr
 assert ">>> 12\n" in run("repl",stdin="let x=6;\nfn f()->int{\nreturn x*2;\n}\nf()\n:exit\n").stdout
-assert run("--version").stdout=="Aadi 0.2.0\n"
+assert run("--version").stdout=="Aadi 0.3.0\n"
 run("run",src,"--bad",bad=True)
 run("run",src.parent/"absent.aadi",bad=True)
 count += 10
@@ -234,4 +234,83 @@ assert '>>> 9\n' in run('repl',stdin=box+'\nlet b=new Box();\nb.add(9)\n:exit\n'
 count+=1
 good('class A{fn same(other:A)->bool{return this==other;}}class B extends A{} let b=new B();print(b.same(b));','true')
 good('class Box{let items:dict<int>;fn constructor(){this.items={};}} let b=new Box();b.items["a"]=5;print(b.items["a"]);','5')
+
+# v0.3.0 modules, exceptions, JSON, visibility and local packages
+for code, answer in [
+    ('try {throw "a";} catch(e) {print(e);}', 'a'),
+    ('try {try{throw "x";}catch(e){throw e+"y";}}catch(e){print(e);}', 'xy'),
+    ('fn f()->int{throw "bad";}try{print(9+f());}catch(e){print(e);}print(3);','bad\n3'),
+    ('fn f()->int{try{return 1;}catch(e){return 2;}}print(f());',1),
+    ('for(let i=0;i<4;i++){try{if(i==0){continue;}if(i==2){break;}print(i);}catch(e){print(e);}}',1),
+    ('fn f()->void{throw "e";}let n=0;while(n<200){try{f();}catch(e){n++;}}print(n);',200),
+    ('try{readFile("x");}catch(e){print(e);}', 'file access requires --data-dir'),
+    ('try{jsonParse("invalid");}catch(e){print("caught");}','caught'),
+    ('print(jsonStringify({"a":[1,2]}));','{"a":[1,2]}'),
+    ('print(jsonBool(jsonParse("true")),jsonKind(jsonParse("null")));','true null'),
+    ('print(jsonSize(jsonParse("[1,2]")));','2'),
+    ('print(jsonParse("1")==jsonParse("1.0"));','true'),
+    ('try{jsonGet(jsonParse("{}"),"a");}catch(e){print("missing");}','missing'),
+    ('class A{private fn secret()->int{return 9;}fn read()->int{return this.secret();}}print(new A().read());',9),
+    ('class A{static let x:int=5;}class B extends A{} B.x++;print(A.x);',6),
+    ('class A{static fn twice(x:int)->int{return x*2;}}print(A.twice(6));',12),
+]:
+    good(code,answer)
+
+for code in [
+    'throw 5;', 'try{print(1);}', 'try{}catch(e){}print(e);',
+    'class A{private let x:int;}print(new A().x);',
+    'class A{private fn m()->void{}}new A().m();',
+    'class A{private static let n:int=1;}A.n++;',
+    'class A{private let x:int;}class B extends A{fn f()->int{return this.x;}}',
+    'class A{static fn m()->int{return this.x;}}',
+    'class A{fn m()->void{super();}}', 'class A{static fn constructor(){}}',
+    'class A{fn m()->void{}} A.m();', 'jsonGet("x","y");','writeFile(1,"x");'
+]:
+    src.write_text(code)
+    run("check",src,bad=True)
+    count+=1
+
+base_dir=Path(tmp.name)
+lib=base_dir/'numbers.aadi'
+lib.write_text('fn number()->int{return 42;}')
+(base_dir/'other.aadi').write_text('import "numbers.aadi";')
+good('import "other.aadi";import "numbers.aadi";print(number());',42)
+lib.write_text('import "other.aadi";')
+assert 'circular import' in run('check',src,bad=True).stderr
+count+=1
+lib.write_text('let x:bool=1;')
+assert 'numbers.aadi:1:' in run('check',src,bad=True).stderr
+count+=1
+src.write_text('import "missing.aadi";')
+run('check',src,bad=True)
+count+=1
+
+src.write_text('writeFile("log.txt","x");appendFile("log.txt","y");print(fileExists("log.txt"),readFile("log.txt"));')
+run('compile',src,'-o',bc)
+for args in [('run',src,'--engine=ast'),('run',src),('exec',bc)]:
+    assert run(*args,'--data-dir',base_dir).stdout=='true xy\n'
+count+=1
+for unsafe in ['../escape.txt','/outside.txt','folder/name']:
+    src.write_text(f'writeFile("{unsafe}","bad");')
+    assert 'plain file name' in run('run',src,'--data-dir',base_dir,bad=True).stderr
+    count+=1
+
+manager=examples.parent/'scripts/aadi-pkg.py'
+def pkg(*args, bad=False):
+    result=subprocess.run([sys.executable,manager,*args],cwd=base_dir,capture_output=True,text=True)
+    assert result.returncode==int(bad),result.stderr
+    return result.stdout
+
+package=base_dir/'lib'
+package.mkdir()
+(package/'aadi.json').write_text('{"name":"math","version":"1.0.0"}')
+(package/'main.aadi').write_text('fn twice(i:int)->int{return i*2;}')
+good(pkg('install',package)+'print(twice(4));',8)
+assert pkg('list')==pkg('verify')=='math 1.0.0\n'
+count+=1
+pkg('install',package,bad=True)
+count+=1
+(base_dir/'packages/math/main.aadi').write_text('print(0);')
+pkg('verify',bad=True)
+count+=1
 print(count,"cases passed")

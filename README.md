@@ -11,7 +11,7 @@
 
 [Open Aadi Playground](https://yadavadityakumar765-ops.github.io/Aadi-Lang/) · [Releases](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
 
-Aadi-Lang is an educational, statically typed language written in C++20. Version 0.2.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
+Aadi-Lang is an educational, statically typed language written in C++20. The 0.3.0 development branch lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.
 
 ```aadi
 fn square(n: int) -> int {
@@ -23,7 +23,13 @@ for (let i = 0; i < len(values); i++) {
 }
 ```
 
-This prints 4, 9 and 16 on separate lines. Try [31 examples](examples/) or read the [language specification](docs/LANGUAGE_SPEC.md).
+This prints 4, 9 and 16 on separate lines. Try [34 examples](examples/) or read the [language specification](docs/LANGUAGE_SPEC.md).
+
+## Developing 0.3.0
+
+The [0.2.0 downloads](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v0.2.0) are the stable release. Build this branch locally for [modules, file I/O, exceptions and JSON](docs/MODULES.md), private and static members, and explicit parent calls. Use `python3 scripts/aadi-pkg.py --help` for offline package installation.
+
+JSON uses the bundled MIT-licensed [nlohmann/json 3.12.0](include/nlohmann/LICENSE.MIT). Building the compiler requires no dependency downloads.
 
 ## New in 0.2.0
 
@@ -43,7 +49,7 @@ counter.record("hello");
 print(counter.counts["hello"]);
 ```
 
-Try `examples/student.aadi`, `examples/inheritance.aadi` or `examples/dictionary.aadi`. Open **Docs** inside the 0.2.0 playground to read the guide without leaving the editor.
+Try `examples/student.aadi`, `examples/inheritance.aadi` or `examples/dictionary.aadi`. Open **Docs** inside the playground to read the guide without leaving the editor.
 
 ## Build
 
@@ -107,7 +113,7 @@ The VM defaults to -O0. Choose -O1 for literal folding or -O2 for additional loc
 
 ## Measurements
 
-Run `python3 benchmarks/run.py build/aadi` after a Release build. Each configuration gets one warm-up and seven measured runs with output checks. Recursive Fibonacci at n=10 took median times of 2.105 ms on the AST, 0.173 ms on the VM at -O0 and 0.178 ms at -O2 on the tested Linux machine. These very small workloads are sensitive to scheduling. See the [full report](benchmarks/REPORT.md).
+Run `python3 benchmarks/run.py build/aadi` after a Release build. Each configuration gets one warm-up and seven measured runs with output checks. Recursive Fibonacci at n=10 took median times of 1.841 ms on the AST, 0.159 ms on the VM at -O0 and 0.158 ms at -O2 on the tested Linux machine. These very small workloads are sensitive to scheduling. See the [full report](benchmarks/REPORT.md).
 
 ## Limits and contributions
 
