@@ -14,3 +14,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(aadi PRIVATE -fsanitize=address,undefined)
   endif()
 endif()
+
+# Leave space for the parser's nesting guard and recursive Debug frames.
+if(WIN32 AND MSVC)
+  target_link_options(aadi PRIVATE /STACK:16777216)
+endif()

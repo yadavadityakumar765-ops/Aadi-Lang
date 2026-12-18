@@ -45,3 +45,5 @@ ctest --test-dir build-san --output-on-failure
 - Next work includes explicit parent constructor calls, full dictionary memory accounting and typed bytecode verification.
 
 Repeat with the CMake commands above. Use the browser and VS Code instructions in their respective README files.
+
+Windows Debug failed during release verification. Reproduced the nested-expression crash with a 1 MiB process stack on Linux. Increased the Windows stack reserve to 16 MiB so the parser can report the existing nesting limit. Kept the regression test intact.
