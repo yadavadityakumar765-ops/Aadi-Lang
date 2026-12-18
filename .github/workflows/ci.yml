@@ -31,3 +31,53 @@ jobs:
       - run: python3 -m pip install clang-format==23.1.8
       - run: clang-format --dry-run --Werror src/*.cpp include/aadi/*.hpp
       - run: cmake --preset sanitize && cmake --build build-san && ctest --test-dir build-san --output-on-failure
+
+  package:
+    if: github.ref == 'refs/heads/development/v1.0.0'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        run: cmake -S . -B build -T ClangCL
+      - if: runner.os != 'Windows'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: mkdir assets
+      - if: runner.os == 'Windows'
+        run: Compress-Archive -Path build/Release/aadi.exe,LICENSE,include/nlohmann/LICENSE.MIT,README.md -DestinationPath assets/aadi-Windows-X64.zip
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows/aadi.iss
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+          $proc = Start-Process assets/Aadi-1-Setup-Windows-X64.exe -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($proc.ExitCode -or (& "$env:LOCALAPPDATA\Programs\Aadi-1\aadi.exe" --version) -ne 'Aadi 1.0.0') { throw 'Installer test failed' }
+      - if: runner.os != 'Windows'
+        run: tar czf assets/aadi-${{ runner.os }}-${{ runner.arch }}.tar.gz LICENSE include/nlohmann/LICENSE.MIT README.md -C build aadi
+      - if: runner.os == 'Linux'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: runner.os == 'Linux'
+        run: |
+          echo "Using the tested WebAssembly build"
+          node vscode-extension/prepare-runtime.cjs
+          node --test tests/workbench.cjs
+          timeout 20 python3 tests/lsp.py
+      - if: runner.os == 'Linux'
+        working-directory: vscode-extension
+        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-workbench-1.0.0.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aadi-${{ runner.os }}
+          path: assets/

@@ -15,15 +15,6 @@ Build this branch using the CMake commands below. The Windows setup uses a separ
 
 Use **Run Aadi File (Built-in)** for single files or **Aadi: Select Compiler** for a native build. **Format Document** adjusts indentation. For other editors run `node vscode-extension/prepare-runtime.cjs` then configure `node vscode-extension/server.js` as a stdio language server. Diagnostics check single files after edits. Use the native Check command for projects with imports. Completions use declarations and type annotations, without full scope analysis.
 
-**Every great program has a beginning.**
-[Windows x64 installer](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v0.3.0/Aadi-Setup-Windows-X64.exe) · [Workbench 0.3.0](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v0.3.0/aadi-workbench-0.3.0.vsix) · [Debugging and packages](docs/MODULES.md)
-
-Launch **Aadi Console** from Start or use **Aadi: Select Compiler** in VS Code to select `%LOCALAPPDATA%\Programs\Aadi\aadi.exe`. The installer is unsigned and installs for the current user.
-
-[Previous Workbench 0.2.1](https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/a62bfa3a467e3098d110c5f5ee12f0c7571bf3ae/aadi-workbench-0.2.1.vsix). In VS Code use **Extensions: Install from VSIX**, open a saved .aadi file and choose **Run Aadi File (Built-in)** for offline execution.
-
-
-
 [Learn Aadi](https://yadavadityakumar765-ops.github.io/Aadi-Lang/learn/) · [Open Aadi Playground](https://yadavadityakumar765-ops.github.io/Aadi-Lang/) · [Releases](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases)
 
 Aadi-Lang is an educational, statically typed language written in C++20. Version 1.0.0 lets you follow one program from source to bytecode and compare two ways of executing it. The parser, interpreter, compiler and virtual machine are handwritten.

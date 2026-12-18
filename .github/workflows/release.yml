@@ -1,7 +1,7 @@
-name: Build isolated Aadi 1.0 packages
+name: Stage release assets
 on:
   push:
-    branches: ["development/v1.0.0"]
+    branches: ['release/v*']
 permissions:
   contents: read
 jobs:
@@ -52,3 +52,26 @@ jobs:
         with:
           name: aadi-${{ runner.os }}
           path: assets/
+  stage:
+    needs: package
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Attach packages to matching draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#release/}"
+          test "$(gh release view "$version" --json isDraft --jq .isDraft)" = true
+          cd assets
+          sha256sum * > ../SHA256SUMS
+          gh release upload "$version" * ../SHA256SUMS --clobber
