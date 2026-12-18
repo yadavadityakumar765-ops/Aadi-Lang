@@ -70,3 +70,11 @@ Added two Aadi applications under apps. End-to-end tests exercise journal persis
 The Marketplace flagged the original display name as too similar to other listings. Packaged Aadi Workbench 0.2.0 and installed it in an isolated VS Code profile. Compared every file inside the VSIX with the original GitHub release. Only the display name in both manifests and the headings in the README and changelog changed. The extension ID remains `aadi-lang.aadi-language-support`. Marketplace approval is pending.
 
 Added [Aadi Workbench 0.2.0](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v0.2.0/aadi-workbench-0.2.0.vsix) to the stable release alongside the original package. Downloaded it, verified its SHA-256 checksum and installed it in VS Code. The manual publishing workflow now checks this file.
+
+## Workbench 0.2.1 local test package
+
+Packaged the 0.2.0 Playground WebAssembly compiler with the VS Code extension. Verified an upgrade from the released 0.2.0 VSIX in a clean Linux profile. The installed 0.2.1 extension passed VS Code host tests for native diagnostics, built-in execution of a two-line greeting, and automatic fallback from a missing compiler path. All three tests in `node --test tests/workbench.cjs` passed, including a simulated synchronous spawn UNKNOWN failure. Windows launch behavior on the affected computer remains unverified. This build has not been published to the Marketplace.
+
+## 0.3.0 release checks
+
+CTest passed with dependency resolution, cycle rejection and interactive breakpoint tests. Linux VS Code host tests and the three Workbench regression tests passed with the rebuilt 0.3.0 WebAssembly runtime. The Marketplace workflow verified the 0.2.1 package and reported a missing VSCE_PAT secret.

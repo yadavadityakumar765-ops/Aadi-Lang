@@ -17,5 +17,6 @@ endif()
 
 # Leave space for the parser's nesting guard and recursive Debug frames.
 if(WIN32 AND MSVC)
+  set_property(TARGET aadi PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
   target_link_options(aadi PRIVATE /STACK:16777216)
 endif()

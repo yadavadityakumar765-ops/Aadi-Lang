@@ -36,24 +36,61 @@ def run():
         raise ValueError("expected a local packages directory")
     if args.action == "install":
         src = args.directory.resolve(strict=True)
-        meta = json.loads((src/"aadi.json").read_text(encoding="utf8"))
-        name, version = meta["name"], meta["version"]
-        if not re.fullmatch(r"[a-z][a-z0-9_-]*", name) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
-            raise ValueError("invalid package name or version")
-        target = root/name
-        if target.exists() or target.is_symlink():
-            raise ValueError("package already installed")
-        files = snapshot(src)
+        plan = {}
+        active = set()
+
+        def resolve(directory, expected=None):
+            if directory.is_symlink() or (directory/"aadi.json").is_symlink():
+                raise ValueError("linked dependencies are not supported")
+            meta = json.loads((directory/"aadi.json").read_text(encoding="utf8"))
+            name, version = meta["name"], meta["version"]
+            if not re.fullmatch(r"[a-z][a-z0-9_-]*", name) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+                raise ValueError("invalid package name or version")
+            if expected and expected != (name, version):
+                raise ValueError(f"dependency mismatch for {expected[0]}")
+            if name in active:
+                raise ValueError(f"dependency cycle at {name}")
+            if name in plan:
+                if plan[name][0] != version:
+                    raise ValueError(f"version conflict for {name}")
+                return
+            deps = meta.get("dependencies", {})
+            if not isinstance(deps, dict):
+                raise ValueError("dependencies must be an object")
+            active.add(name)
+            for key, pin in sorted(deps.items()):
+                if not re.fullmatch(r"[a-z][a-z0-9_-]*", key):
+                    raise ValueError("invalid dependency name")
+                resolve(src.parent/key, (key, pin))
+            active.remove(name)
+            target = root/name
+            files = snapshot(directory)
+            if target.is_symlink():
+                raise ValueError("linked package target")
+            if target.exists():
+                if not expected:
+                    raise ValueError("package already installed")
+                old = json.loads((target/"aadi.lock").read_text(encoding="utf8"))
+                if (old["version"] != version or old.get("dependencies", {}) != deps
+                        or digest(files) != old["sha256"] or snapshot(target) != files):
+                    raise ValueError(f"installed dependency conflicts with {name}")
+            plan[name] = version, deps, files
+
+        resolve(src)
         root.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=root) as tmp:
-            staging = Path(tmp)/name
-            for key, data in files.items():
-                dest = staging/key
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(data)
-            lock = dict(name=name, version=version, sha256=digest(files))
-            (staging/"aadi.lock").write_text(json.dumps(lock, indent=2)+"\n", encoding="utf8")
-            staging.rename(target)
+            for name, (version, deps, files) in plan.items():
+                if (root/name).exists():
+                    continue
+                staging = Path(tmp)/name
+                for key, data in files.items():
+                    dest = staging/key
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(data)
+                lock = dict(name=name, version=version, dependencies=deps, sha256=digest(files))
+                (staging/"aadi.lock").write_text(json.dumps(lock, indent=2)+"\n", encoding="utf8")
+            for staged in list(Path(tmp).iterdir()):
+                staged.rename(root/staged.name)
         print(f'import "packages/{name}/main.aadi";')
     else:
         for installed in sorted(root.glob("*")):
@@ -63,6 +100,13 @@ def run():
             if args.action == "verify" and (lock["name"] != installed.name or
                                             digest(snapshot(installed)) != lock["sha256"]):
                 raise ValueError(f"modified package {installed.name}")
+            if args.action == "verify":
+                for key, pin in lock.get("dependencies", {}).items():
+                    if not re.fullmatch(r"[a-z][a-z0-9_-]*", key) or (root/key).is_symlink():
+                        raise ValueError("invalid dependency")
+                    dep = json.loads((root/key/"aadi.lock").read_text(encoding="utf8"))
+                    if dep["version"] != pin:
+                        raise ValueError(f"wrong version of {key}")
             print(installed.name, lock["version"])
 
 

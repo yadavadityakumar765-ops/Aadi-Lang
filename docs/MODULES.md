@@ -1,4 +1,4 @@
-# Aadi 0.3.0 development guide
+# Aadi 0.3.0 guide
 
 ## Import another file
 
@@ -19,7 +19,7 @@ Imports precede declarations and statements. Paths resolve relative to the impor
 
 ## Install a local library
 
-In a project directory run `python3 /path/to/Aadi-Lang/scripts/aadi-pkg.py install /path/to/library`. The library needs a main.aadi file and an aadi.json file such as `{"name":"math","version":"1.0.0"}`. The installer copies .aadi files under packages/math and prints an import statement. Use list to see installed packages and verify to compare source files against the generated SHA-256 lock data. These local hashes detect modifications, but do not authenticate a publisher. Inspect a library before importing it. The tool has no registry or dependency resolver.
+In a project directory run `python3 /path/to/Aadi-Lang/scripts/aadi-pkg.py install /path/to/library`. The library needs a main.aadi file and an aadi.json file such as `{"name":"math","version":"1.0.0"}`. The installer copies .aadi files under packages/math and prints an import statement. Use list to see installed packages and verify to compare source files against the generated SHA-256 lock data. These local hashes detect modifications, but do not authenticate a publisher. Inspect a library before importing it. For local dependencies, add `"dependencies":{"math":"1.0.0"}` to a manifest and put the math source in a sibling directory named math. Import `"../math/main.aadi"` from the dependent library. Install resolves exact versions recursively and checks for cycles. There is no network registry.
 
 ## File access and errors
 
@@ -54,4 +54,4 @@ Use private before a field or method to restrict it to the declaring class. Stat
 
 ## Debugging
 
-The VS Code extension offers keyword, built-in and document symbol completions. Trace Aadi File runs the VM with a 10,000-step limit and displays instructions and stack sizes. This is execution tracing, without interactive breakpoints.
+The VS Code extension offers keyword, built-in and document symbol completions. Trace Aadi File runs the VM with a 10,000-step limit and displays instructions and stack sizes. For interactive debugging, use `aadi debug main.aadi` in a terminal. Use `step` for one VM instruction, `break 5` to set the entry file breakpoint on line 5, `continue` to resume, `vars` to inspect values and `quit` to stop. Only one breakpoint is active at a time.

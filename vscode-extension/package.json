@@ -48,6 +48,14 @@
       {
         "command": "aadi.trace",
         "title": "Trace Aadi File"
+      },
+      {
+        "command": "aadi.runBuiltIn",
+        "title": "Run Aadi File (Built-in)"
+      },
+      {
+        "command": "aadi.selectCompiler",
+        "title": "Aadi: Select Compiler"
       }
     ],
     "configuration": {
@@ -86,5 +94,8 @@
     "untrustedWorkspaces": {
       "supported": false
     }
+  },
+  "scripts": {
+    "vscode:prepublish": "node prepare-runtime.cjs"
   }
 }

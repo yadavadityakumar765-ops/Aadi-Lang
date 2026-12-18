@@ -400,6 +400,7 @@ Program load(istream &in) {
 }
 struct VM : Runtime {
   bool trace = false;
+  void (*pauseAt)(int, const string &, const Frame &, const Frame &) = nullptr;
   Value run(Program &p, string name = "$", List args = {}) {
     Trace frameName(name);
     require(++depth <= maxDepth + 1, "stack overflow");
@@ -429,6 +430,8 @@ struct VM : Runtime {
         handlers.pop_back();
       auto &[op, k, line, s] = c.ops[pc++];
       tick(line);
+      if (pauseAt)
+        pauseAt(line, name, f, globals);
       if (trace)
         cerr << name << " " << pc - 1 << " " << names[op]
              << " stack=" << stack.size() << "\n";

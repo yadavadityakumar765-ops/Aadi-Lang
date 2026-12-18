@@ -164,8 +164,58 @@ void repl() {
     }
   }
 }
+// Pause before each VM instruction. Breakpoint line numbers refer to the entry
+// file.
+void debugPause(int offset, const string &name, const VM::Frame &locals,
+                const VM::Frame &globals) {
+  static bool stepping = true;
+  static int breakpoint = -1;
+  static int last = -1;
+  size_t pos = min(size_t(offset), source.size());
+  auto origin = prev(modules.names.upper_bound(pos));
+  if (!stepping && (breakpoint < 0 || origin != modules.names.begin()))
+    return;
+  int row =
+      1 + count(source.begin() + origin->first, source.begin() + pos, '\n');
+  if (!stepping && (row != breakpoint || last == row)) {
+    last = row;
+    return;
+  }
+  last = row;
+  cerr << origin->second << ":" << row << " in " << name << "\n";
+  string input;
+  while (cerr << "(step, break N, continue, vars, quit) > " &&
+         getline(cin, input)) {
+    if (input == "s" || input == "step") {
+      stepping = true;
+      return;
+    }
+    if (input == "c" || input == "continue") {
+      stepping = false;
+      return;
+    }
+    if (input == "quit" || input == "q")
+      fail("debug session stopped");
+    if (input == "vars") {
+      for (auto vars : {&globals, &locals})
+        for (const auto &[key, value] : *vars)
+          cerr << key << " = " << str(value) << "\n";
+    } else if (input.starts_with("break ")) {
+      istringstream args(input.substr(6));
+      int n;
+      if (args >> n && n > 0)
+        breakpoint = n;
+      else
+        cerr << "Expected a positive line number\n";
+    }
+  }
+  fail("debug input closed");
+}
 int cli(int argc, char **argv) {
   string cmd = argc > 1 ? argv[1] : "repl";
+  bool debug = cmd == "debug";
+  if (debug)
+    cmd = "run";
   if (cmd == "repl") {
     repl();
     return 0;
@@ -176,7 +226,8 @@ int cli(int argc, char **argv) {
   }
   if (cmd == "help" || cmd == "--help") {
     cout << "Aadi Programming Language\nEvery great program has a "
-            "beginning.\naadi repl | tokens | ast | check | run | compile | "
+            "beginning.\naadi repl | tokens | ast | check | run | debug | "
+            "compile | "
             "exec | disassemble | benchmark <file> [-o file.aadiBC] "
             "[--engine=ast|vm] [-O0|-O1|-O2] [--trace] [--gc-stats] "
             "[--max-depth N] [--max-steps N] [--max-memory bytes] "
@@ -189,6 +240,8 @@ int cli(int argc, char **argv) {
   require(bool(in), "cannot open file");
   Compiler compiler;
   VM vm;
+  if (debug)
+    vm.pauseAt = debugPause;
   Tree tree;
   bool ast = false, gc = false, dot = false, json = false;
   string out;
@@ -232,6 +285,7 @@ int cli(int argc, char **argv) {
       require(opt == "--no-color", "unknown option " + opt);
   }
   Program p;
+  require(!debug || !ast, "debug requires VM");
   if (cmd == "exec" || (cmd == "disassemble" && file.ends_with(".aadiBC"))) {
     p = load(in);
     if (cmd == "disassemble")

@@ -27,6 +27,13 @@ jobs:
       - run: mkdir assets
       - if: runner.os == 'Windows'
         run: Compress-Archive -Path build/Release/aadi.exe,LICENSE,include/nlohmann/LICENSE.MIT,README.md -DestinationPath assets/aadi-Windows-X64.zip
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows/aadi.iss
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+          $proc = Start-Process assets/Aadi-Setup-Windows-X64.exe -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($proc.ExitCode -or (& "$env:LOCALAPPDATA\Programs\Aadi\aadi.exe" --version) -ne 'Aadi 0.3.0') { throw 'Installer test failed' }
       - if: runner.os != 'Windows'
         run: tar czf assets/aadi-${{ runner.os }}-${{ runner.arch }}.tar.gz LICENSE include/nlohmann/LICENSE.MIT README.md -C build aadi
       - if: runner.os == 'Linux'
@@ -34,8 +41,13 @@ jobs:
         with:
           node-version: 24
       - if: runner.os == 'Linux'
+        run: |
+          echo "Using the tested WebAssembly build"
+          node vscode-extension/prepare-runtime.cjs
+          node --test tests/workbench.cjs
+      - if: runner.os == 'Linux'
         working-directory: vscode-extension
-        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-language-support-0.3.0.vsix
+        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-workbench-0.3.0.vsix
       - uses: actions/upload-artifact@v4
         with:
           name: aadi-${{ runner.os }}

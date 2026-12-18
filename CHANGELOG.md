@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 development
+## 0.3.0
 
 Added relative imports, scoped file access, throw and catch, JSON values, parent calls, private and static members, offline package installation, editor completion and tracing. New bytecode uses format v3. The loader still accepts v2.
 
