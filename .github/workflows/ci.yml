@@ -73,6 +73,7 @@ jobs:
           echo "Using the tested WebAssembly build"
           node vscode-extension/prepare-runtime.cjs
           node --test tests/workbench.cjs
+          node --check vscode-extension/extension.js
           timeout 20 python3 tests/lsp.py
       - if: runner.os == 'Linux'
         working-directory: vscode-extension

@@ -1,0 +1,2 @@
+registry/*.aadi text eol=lf
+*.wasm binary
