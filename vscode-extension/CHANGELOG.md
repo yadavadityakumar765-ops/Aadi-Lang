@@ -1,4 +1,4 @@
-# Aadi Language Support
+# Aadi Workbench
 ## 0.3.0
 Added lexical completion, VM tracing, imported-file diagnostics and new language keywords.
 ## 0.2.0

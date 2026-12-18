@@ -4,7 +4,7 @@ Every great program has a beginning.
 
 Aadi-Lang · 0.3.0 development · `aadi` · `.aadi` · `.aadiBC` · `include/aadi/` · namespace `aadi`
 
-Developer tools are named **Aadi Language Support** and **Aadi Playground**.
+The VS Code extension **Aadi Language Support** uses the Marketplace display name **Aadi Workbench**. The web editor is **Aadi Playground**.
 
 ## Original requirements with project naming applied
 

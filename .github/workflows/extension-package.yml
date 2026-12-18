@@ -1,0 +1,35 @@
+name: Attach Aadi Workbench to the matching release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Package the stable VS Code extension
+        working-directory: vscode-extension
+        run: |
+          node --check extension.js
+          version=$(node -p "require('./package.json').version")
+          file="aadi-workbench-$version.vsix"
+          npx --yes @vscode/vsce@4.1.1 package --out "$file"
+          unzip -tq "$file"
+          unzip -p "$file" extension.vsixmanifest | grep -F '<DisplayName>Aadi Workbench</DisplayName>'
+          sha256sum "$file" > "$file.sha256"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "VSIX=$file" >> "$GITHUB_ENV"
+      - name: Add the VSIX and checksum without replacing existing assets
+        working-directory: vscode-extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$VERSION" "$VSIX" "$VSIX.sha256" --repo "$GITHUB_REPOSITORY"
