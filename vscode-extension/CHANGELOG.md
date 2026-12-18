@@ -1,4 +1,4 @@
-# Aadi Language Support
+# Aadi Workbench
 ## 0.2.0
 Added class and dictionary snippets, object-oriented keywords, and workspace trust protection for compiler commands.
 ## 0.1.0

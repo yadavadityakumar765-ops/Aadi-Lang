@@ -53,3 +53,7 @@ Windows Debug failed during release verification. Reproduced the nested-expressi
 Released the 0.2.0 compiler, playground, documentation and VSIX. GitHub confirmed all seven release CI jobs passed. VS Code Marketplace publication is a separate manual workflow. The verified release package passed checksum validation there, but the publisher secret was missing.
 
 The eight-lesson web course runs learner code using the playground worker. Tested the starter and a passing answer for each lesson in a mobile Chromium viewport. Repeat with python3 tests/course.py after the playground build.
+
+## VS Code Marketplace display name
+
+The Marketplace flagged the original display name as too similar to other listings. Packaged Aadi Workbench 0.2.0 and installed it in an isolated VS Code profile. Compared every file inside the VSIX with the original GitHub release. Only the display name in both manifests and the headings in the README and changelog changed. The extension ID remains `aadi-lang.aadi-language-support`. Marketplace approval is pending.

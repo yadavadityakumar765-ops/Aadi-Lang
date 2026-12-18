@@ -101,7 +101,7 @@ The VM defaults to -O0. Choose -O1 for literal folding or -O2 for additional loc
 | [src/main.cpp](src/main.cpp) | CLI and interactive console |
 | [tests](tests/) | Native differential cases and browser smoke test |
 | [benchmarks](benchmarks/) | Runner, CSV, JSON and timing chart |
-| [Aadi Language Support](vscode-extension/) | VS Code grammar, snippets and compiler commands |
+| [Aadi Workbench](vscode-extension/) | VS Code grammar, snippets and compiler commands |
 | [Aadi Playground](playground/) | React editor and WebAssembly worker |
 | [docs](docs/) | [Architecture](docs/ARCHITECTURE.md), [library](docs/STANDARD_LIBRARY.md) and [interview guide](docs/INTERVIEW_PREPARATION.md) |
 
