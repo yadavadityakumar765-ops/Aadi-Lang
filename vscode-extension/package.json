@@ -1,7 +1,7 @@
 {
   "name": "aadi-language-support",
   "displayName": "Aadi Workbench",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "aadi-lang",
   "engines": {
     "vscode": "^1.85.0"
@@ -44,6 +44,14 @@
       {
         "command": "aadi.check",
         "title": "Check Aadi File"
+      },
+      {
+        "command": "aadi.runBuiltIn",
+        "title": "Run Aadi File (Built-in)"
+      },
+      {
+        "command": "aadi.selectCompiler",
+        "title": "Aadi: Select Compiler"
       }
     ],
     "configuration": {
@@ -82,5 +90,8 @@
     "untrustedWorkspaces": {
       "supported": false
     }
+  },
+  "scripts": {
+    "vscode:prepublish": "node prepare-runtime.cjs"
   }
 }

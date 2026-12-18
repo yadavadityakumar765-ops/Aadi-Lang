@@ -23,5 +23,22 @@ exports.run = async () => {
       await new Promise(resolve => setTimeout(resolve, 100));
     assert.ok(found(), command + " diagnostic missing");
   }
+  const hello = path.join(dir, "hello world.aadi");
+  fs.writeFileSync(hello, 'fn main() -> void { print("Hello, Aadi!"); print("My first programming language!"); }');
+  await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(hello));
+  const result = await vscode.commands.executeCommand("aadi.runBuiltIn");
+  assert.equal(result.code, 0);
+  assert.equal(result.stdout, "Hello, Aadi!\nMy first programming language!");
+  console.log(result.stdout);
+  const config = vscode.workspace.getConfiguration("aadi");
+  const previous = config.inspect("compilerPath").globalValue;
+  try {
+    await config.update("compilerPath", path.join(dir, "missing file.exe"), true);
+    const fallback = await vscode.commands.executeCommand("aadi.run");
+    assert.equal(fallback.stdout, result.stdout);
+    assert.match(fallback.notice, /ENOENT/);
+  } finally {
+    await config.update("compilerPath", previous, true);
+  }
   console.log("Aadi host tests passed");
 };
