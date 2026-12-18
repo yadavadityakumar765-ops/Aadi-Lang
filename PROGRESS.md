@@ -59,3 +59,9 @@ Implemented leading imports, file operations with explicit directory access, exc
 Released the 0.2.0 compiler, playground, documentation and VSIX. GitHub confirmed all seven release CI jobs passed. VS Code Marketplace publication is a separate manual workflow. The verified release package passed checksum validation there, but the publisher secret was missing.
 
 The eight-lesson web course runs learner code using the playground worker. Tested the starter and a passing answer for each lesson in a mobile Chromium viewport. Repeat with python3 tests/course.py after the playground build.
+
+## Applications and course integration
+
+Added two Aadi applications under apps. End-to-end tests exercise journal persistence, failed record recovery, filtering and CSV export on both engines and saved bytecode. The full suite now has 276 distinct cases, all passing in default, Release and ASan/UBSan builds. The browser and eight-lesson course checks passed on the 0.3.0 development build as well as the stable site. GitHub Pages reported successful deployment of the stable course at /Aadi-Lang/learn/.
+
+Marketplace remains pending. Set VSCE_PAT securely for the aadi-lang publisher and rerun the manual workflow on main. It verifies the exact released 0.2.0 VSIX by SHA-256 before uploading. Do not publish the development extension under the stable version.

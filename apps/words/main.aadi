@@ -1,0 +1,39 @@
+fn analyze(text: string) -> void {
+    let counts: dict<int> = {};
+    let word = "";
+    let total = 0;
+    let normalized = lower(text) + " ";
+    for (let i = 0; i < len(normalized); i++) {
+        let c = normalized[i];
+        if (contains("abcdefghijklmnopqrstuvwxyz0123456789", c)) {
+            word += c;
+        } else if (word != "") {
+            if (!has(counts, word)) { counts[word] = 0; }
+            counts[word]++;
+            total++;
+            word = "";
+        }
+    }
+    let words = keys(counts);
+    print("Words:", total, "| Unique:", len(words));
+    let report = "word,count\n";
+    let top = "";
+    for (let i = 0; i < len(words); i++) {
+        let key = words[i];
+        if (top == "" || counts[key] > counts[top]) { top = key; }
+        report += key + "," + toString(counts[key]) + "\n";
+    }
+    if (top != "") { print("Most frequent:", top, counts[top]); }
+    writeFile("counts.csv", report);
+    print("Saved counts.csv");
+}
+
+fn main() -> void {
+    try {
+        let text = readFile("input.txt");
+        if (len(text) > 32768) { throw "Use a text sample up to 32 KiB."; }
+        analyze(text);
+    } catch (reason) {
+        print("Word report:", reason);
+    }
+}

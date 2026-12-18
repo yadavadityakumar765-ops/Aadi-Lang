@@ -1,0 +1,28 @@
+// One JSON object per line keeps previous entries intact when appending.
+fn saveEntry(title: string, note: string) -> void {
+    if (title == "" || note == "") { throw "Title and note are required."; }
+    let entry = {"title": title, "note": note};
+    appendFile("journal.jsonl", jsonStringify(entry) + "\n");
+}
+
+fn listEntries(query: string) -> void {
+    let matches = 0;
+    if (fileExists("journal.jsonl")) {
+        let lines = split(readFile("journal.jsonl"), "\n");
+        for (let i = 0; i < len(lines); i++) {
+            if (trim(lines[i]) == "") { continue; }
+            try {
+                let entry = jsonParse(lines[i]);
+                let title = jsonText(jsonGet(entry, "title"));
+                let note = jsonText(jsonGet(entry, "note"));
+                if (contains(lower(title + " " + note), lower(query))) {
+                    print(title + " | " + note);
+                    matches++;
+                }
+            } catch (reason) {
+                print("Skipped invalid record", i + 1);
+            }
+        }
+    }
+    print("Matches:", matches);
+}

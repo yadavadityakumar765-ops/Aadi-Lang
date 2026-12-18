@@ -4,22 +4,24 @@ Every great program has a beginning.
 
 ## What works
 
-Aadi-Lang implements classes, single inheritance, dynamic dispatch, typed dictionaries, scripts and main, typed functions and recursion, lexical bindings, arrays, string operations, numeric and bitwise expressions, loops, native functions and a persistent REPL. A handwritten lexer and precedence parser feed a separate checker. The interpreter walks the resolved tree. The compiler lowers it to stack instructions with patched jumps, a serialized literal pool and a versioned .aadiBC format. The VM loads bytecode without source. Both engines use shared native functions and a tracing array heap.
+Aadi-Lang implements modules, opt-in file access, exceptions, JSON, classes, single inheritance, dynamic dispatch, typed dictionaries, scripts and main, typed functions and recursion, lexical bindings, arrays, string operations, numeric and bitwise expressions, loops, native functions and a persistent REPL. A handwritten lexer and precedence parser feed a separate checker. The interpreter walks the resolved tree. The compiler lowers it to stack instructions with patched jumps, a serialized literal pool and a versioned .aadiBC format. The VM loads bytecode without source. Both engines use shared native functions and a tracing array heap.
 
 ## Verified locally
 
 | Check | Result |
 |---|---|
 | Fresh Release build, GCC 14.2, CMake 4.5.1 on Linux x86-64 | Passed |
-| Native suite, Release | 274 passed, 0 failed |
-| Native suite, default build | Same 274 passed, 0 failed |
-| Debug with AddressSanitizer and UndefinedBehaviorSanitizer | Same 274 passed, 0 failed, no sanitizer findings |
+| Native suite, Release | 276 passed, 0 failed |
+| Native suite, default build | Same 276 passed, 0 failed |
+| Debug with AddressSanitizer and UndefinedBehaviorSanitizer | Same 276 passed, 0 failed, no sanitizer findings |
 | Aadi Playground, Emscripten 3.1.69 and Node 24 | WebAssembly, TypeScript and Vite builds passed |
 | Headless Chromium | 1 smoke test passed, 0 failed. Modules, JSON and exceptions are covered by native tests. Two execution engines, tokens, AST and disassembly checked |
 | Aadi Language Support | JSON and JavaScript checks passed. VSIX packaged. Run, Check, Trace and completions passed in VS Code 1.108.0 on Linux |
 | clang-format 23.1.8 | Passed |
 
-CTest registers one Python driver. Its 274 distinct cases include 34 complete examples. Backend and build repetitions do not increase the count. The browser test is separate. The GC workload reported 8 collections, 500 reclaimed arrays and one live array after final collection.
+CTest registers one Python driver. Its 276 distinct cases include 34 complete examples. Backend and build repetitions do not increase the count. The browser test is separate. The GC workload reported 8 collections, 500 reclaimed arrays and one live array after final collection.
+
+Two application tests cover persistent journal search and CSV generation on the AST, VM and reloaded bytecode. The eight interactive course exercises also passed a separate Chromium test.
 
 ## Performance
 

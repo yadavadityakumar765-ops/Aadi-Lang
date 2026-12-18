@@ -313,4 +313,29 @@ count+=1
 (base_dir/'packages/math/main.aadi').write_text('print(0);')
 pkg('verify',bad=True)
 count+=1
+
+# End-to-end data persistence and export with source and serialized apps.
+for app in ["journal", "words"]:
+    entry=examples.parent/"apps"/app/"main.aadi"
+    run("compile",entry,"-O2","-o",bc)
+    for mode,args in [("ast",["run",entry,"--engine=ast"]),
+                      ("vm",["run",entry]),("saved",["exec",bc])]:
+        folder=base_dir/(app+mode)
+        folder.mkdir()
+        cmd=[*args,"--data-dir",folder]
+        if app=="journal":
+            first=run(*cmd,stdin='add\nDune\n"Desert" world\nadd\nEmma\nNovel\nquit\n')
+            assert first.stdout.count("Saved.")==2,first.stdout
+            assert json.loads((folder/'journal.jsonl').read_text().splitlines()[0])["note"]=='"Desert" world'
+            with (folder/'journal.jsonl').open('a') as f:
+                f.write("not JSON\n")
+            second=run(*cmd,stdin="find\ndesert\nquit\n")
+            assert 'Dune | "Desert" world' in second.stdout and 'Matches: 1' in second.stdout,second.stdout
+            assert "Skipped invalid record 3" in second.stdout
+        else:
+            (folder/"input.txt").write_text("One, two! One? THREE, two.")
+            result=run(*cmd)
+            assert "Most frequent: one 2" in result.stdout,result.stdout
+            assert (folder/"counts.csv").read_text()=="word,count\none,2\nthree,1\ntwo,2\n"
+    count+=1
 print(count,"cases passed")

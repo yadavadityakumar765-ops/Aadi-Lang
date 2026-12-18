@@ -1,0 +1,28 @@
+import "records.aadi";
+
+fn main() -> void {
+    print("Reading journal | add, list, find, quit");
+    while (true) {
+        let command = lower(trim(input()));
+        if (command == "quit" || command == "") { break; }
+        try {
+            if (command == "add") {
+                print("Book title?");
+                let title = trim(input());
+                print("Note?");
+                let note = trim(input());
+                saveEntry(title, note);
+                print("Saved.");
+            } else if (command == "list") {
+                listEntries("");
+            } else if (command == "find") {
+                print("Search term?");
+                listEntries(trim(input()));
+            } else {
+                print("Choose add, list, find or quit.");
+            }
+        } catch (reason) {
+            print("Journal:", reason);
+        }
+    }
+}

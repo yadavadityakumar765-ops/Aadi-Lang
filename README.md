@@ -31,6 +31,10 @@ The [0.2.0 downloads](https://github.com/yadavadityakumar765-ops/Aadi-Lang/relea
 
 JSON uses the bundled MIT-licensed [nlohmann/json 3.12.0](include/nlohmann/LICENSE.MIT). Building the compiler requires no dependency downloads.
 
+## Applications
+
+Try the [reading journal and word-frequency report](apps/README.md). Both are written in Aadi and require the 0.3.0 development compiler. The journal imports a module and saves JSON lines. The report reads a text file and produces a CSV.
+
 ## New in 0.2.0
 
 [Classes and dictionaries](docs/OBJECTS.md) introduces constructors, shared objects, single inheritance, dynamic dispatch and typed dictionaries.

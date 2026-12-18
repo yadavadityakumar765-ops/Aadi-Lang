@@ -2,7 +2,7 @@
 
 Every great program has a beginning.
 
-Aadi-Lang · 0.2.0 · `aadi` · `.aadi` · `.aadiBC` · `include/aadi/` · namespace `aadi`
+Aadi-Lang · 0.3.0 development · `aadi` · `.aadi` · `.aadiBC` · `include/aadi/` · namespace `aadi`
 
 Developer tools are named **Aadi Language Support** and **Aadi Playground**.
 
