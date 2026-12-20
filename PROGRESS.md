@@ -90,3 +90,7 @@ Built both native and WebAssembly compilers. Local Release CTest passed 302 case
 The stdio LSP integration test passed initialization, Unicode framing, live diagnostics, completion, formatting and shutdown. All five Workbench tests passed. Verified HTTPS installation of geometry@1.0.0 and pinned registry source line endings so Windows checkouts retain the exact bytes in the integrity catalog.
 
 Built a standalone Linux greeting using the embedded VM and verified its output. The packaged 1.0.0 VSIX passed the VS Code host suite. Windows CTest passed after the registry line-ending correction.
+
+## Release 1.0.0
+
+All ten jobs passed on e2a56b8 including macOS, Windows, Linux, installer and sanitizer checks. Refreshed the benchmark report. Pinned the registry to the tested source commit and the Marketplace workflow to the tested VSIX checksum.

@@ -48,7 +48,7 @@ def run():
         if args.offline:
             data = (directory/(name+".aadi")).read_bytes()
         else:
-            url = "https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/development/v1.0.0/registry/"
+            url = "https://raw.githubusercontent.com/yadavadityakumar765-ops/Aadi-Lang/e2a56b817972ebaccbefe87c1b4cd0633821b19a/registry/"
             with urllib.request.urlopen(url+name+".aadi",timeout=15) as response:
                 data = response.read(1048577)
         if len(data)>1048576 or hashlib.sha256(data).hexdigest()!=catalog[args.package]:

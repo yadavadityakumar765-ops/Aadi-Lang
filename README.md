@@ -7,9 +7,13 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](LICENSE)
 
 **Every great program has a beginning.**
-## Aadi 1.0.0 development build
+## Aadi 1.0.0
 
-[Published 0.3.0 downloads](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v0.3.0) · [1.0 language specification](docs/LANGUAGE_SPEC.md) · [Debugging and packages](docs/MODULES.md)
+[Windows installer (x64, unsigned)](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v1.0.0/Aadi-1-Setup-Windows-X64.exe) · [VS Code extension](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/download/v1.0.0/aadi-workbench-1.0.0.vsix) · [All platforms](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v1.0.0)
+
+Install the VSIX with **Extensions: Install from VSIX**. Save a .aadi file and choose **Run Aadi File (Built-in)**. For Windows native commands, select `%LOCALAPPDATA%\Programs\Aadi-1\aadi.exe`.
+
+[Previous 0.3.0 downloads](https://github.com/yadavadityakumar765-ops/Aadi-Lang/releases/tag/v0.3.0) · [1.0 language specification](docs/LANGUAGE_SPEC.md) · [Debugging and packages](docs/MODULES.md)
 
 Build this branch using the CMake commands below. The Windows setup uses a separate Aadi-1 directory and Start menu shortcut. For a separate Workbench profile use `code --user-data-dir ./test-user --extensions-dir ./test-ext --install-extension ./aadi-workbench-1.0.0.vsix` and launch Code with those two directory options. A regular VSIX install upgrades the existing extension.
 

@@ -46,15 +46,22 @@ jobs:
           node vscode-extension/prepare-runtime.cjs
           node --test tests/workbench.cjs
       - if: runner.os == 'Linux'
-        working-directory: vscode-extension
-        run: npx --yes @vscode/vsce@4.1.1 package --allow-missing-repository --out ../assets/aadi-workbench-1.0.0.vsix
+        name: Verify and stage the tested Workbench build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=aadi-workbench-1.0.0.vsix
+          gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=1026b2800ed1d9ca1af27968f28477eebfe2f354" --jq .content | base64 -d > "assets/$file"
+          echo "b1c9d93c0f7260dd8201c887129ba2f91ad9c4340eda6d35b4f89390f824f4b0  assets/$file" | sha256sum -c -
+          unzip -p "assets/$file" extension/runtime/aadi.wasm | cmp - playground/public/aadi.wasm
+          timeout 20 python3 tests/lsp.py
       - uses: actions/upload-artifact@v4
         with:
           name: aadi-${{ runner.os }}
           path: assets/
   stage:
     needs: package
-    if: always() && !cancelled()
+    if: success()
     runs-on: ubuntu-latest
     permissions:
       actions: read
